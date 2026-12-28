@@ -41,14 +41,14 @@ CAMPO2 = (138, 206, -97, 8)         # fase 2, parcela sur (perpendicular)
 MODULOS = [                          # fase 1: sede Magno, junto al campo 1
     ("Oficinas Magno", 82, 94, 70, 86),
     ("Vestuarios", 82, 94, 53, 68),
-    ("Gimnasio", 82, 94, 39, 51.5),
-    ("Recuperación", 82, 94, 30, 37),
+    ("Gimnasio", 82, 94, 26, 51),
+    ("Recuperación", 68, 80, 38, 50.5),
 ]
 MODULOS2 = [("Vestuarios 2", 112, 124, -40, -22), ("Almacén y jardinería", 112, 124, -18, -8)]
 GRADA1 = (130, 173, 14.5, 18.5)
 GRADA2 = (128.5, 132.5, -70, -27)
 APARCAMIENTO = (44, 76, 58, 88)
-DEPOSITO = (72, 22, 5.5)            # centro u, v y radio
+DEPOSITO = (70, 20, 5.5)            # centro u, v y radio
 PEAR = (-8, 40)                      # punto de entrega de agua (posición orientativa)
 TORRES1 = [(95, 18), (95, 90), (206, 18), (206, 90)]
 TORRES2 = [(135, -99), (209, -99), (135, 10), (209, 10)]

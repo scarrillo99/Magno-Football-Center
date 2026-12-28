@@ -30,6 +30,7 @@ FUENTES = {
         ("Derechos de acometida", "https://tarifasgasluz.com/faq/derechos-acometida"),
         ("CYPE: envolvente de centro de transformación, 6.077 €", "https://generadordeprecios.info/espacios_urbanos/Instalaciones/Urbanas/Centros_de_transformacion/Centro_de_transformacion_prefabricado.html")]),
     "estimacion": ("Estimación propia, sin fuente publicada: pedir presupuesto", []),
+    "nivel": ("Estimación propia para el nivel de acabado de las fotos de referencia: pedir presupuesto", []),
     "gimnasio": ("Licitaciones de equipamiento de gimnasio municipal: 258.669 € y 366.137 €", [
         ("Torrevieja", "https://www.elperiodic.com/torrevieja/ayuntamiento-torrevieja-invierte-258669-euros-adquision-nuva-maquinaria-para-gimnasio-municipal-ciudad-deportiva_934984")]),
     "maquinaria": ("Mercado de ocasión: segadora triplex Toro Reelmaster de 20.000 a 37.700 €; aireadora Verti-Drain usada, 18.500 $", [
@@ -71,7 +72,9 @@ OBRA1 = [
     ("Campo de fútbol 11 de césped natural con drenaje y riego", 240000, 300000, 450000, "campo", "Suelo mejorado; sobre arena, de 450.000 a 600.000 €"),
     ("Movimiento de tierras y taludes de una plataforma", 70000, 120000, 220000, "tierras", "Pendiente de topográfico"),
     ("Cuatro torres de luz LED móviles", 50000, 80000, 120000, "torres", "Alternativa: alquiler por temporada"),
-    ("Módulos de la sede: oficinas, vestuarios, gimnasio y recuperación (606 m²)", 425000, 545000, 700000, "modulos", "700 / 900 / 1.150 €/m² instalado"),
+    ("Módulos de madera: oficinas de Magno y vestuarios (372 m²)", 260000, 353000, 450000, "modulos", "700 / 950 / 1.200 €/m² instalado"),
+    ("Gimnasio de madera y cristal con pista de sprint (300 m²)", 270000, 390000, 540000, "nivel", "900 / 1.300 / 1.800 €/m²"),
+    ("Zona de recuperación con piscina y vaso de contraste (150 m²)", 300000, 390000, 570000, "nivel", "Módulo a 1.800 €/m² más vasos prefabricados y sala técnica"),
     ("Grada desmontable de 250 plazas", 46000, 58000, 80000, "grada", "185 €/plaza más preparación"),
     ("Agua regenerada: punto de entrega, depósito, bombeo e ingeniería", 150000, 220000, 330000, "agua", "Punto de entrega 140.000 €, depósito y bombeo 60.000 €, ingeniería 20.000 €"),
     ("Aparcamiento y viales de zahorra (2.000 m²)", 30000, 44000, 60000, "estimacion", "22 €/m²"),
@@ -80,7 +83,7 @@ OBRA1 = [
     ("Saneamiento autónomo, agua potable y redes interiores", 45000, 70000, 110000, "estimacion", ""),
 ]
 EQUIPO1 = [
-    ("Equipamiento de gimnasio", 60000, 100000, 180000, "gimnasio", ""),
+    ("Equipamiento de gimnasio: racks, pesas, bicicletas y máquinas", 150000, 250000, 400000, "gimnasio", ""),
     ("Equipamiento de recuperación y fisioterapia", 30000, 50000, 100000, "estimacion", ""),
     ("Mobiliario de oficinas, recepción e informática", 30000, 45000, 70000, "estimacion", ""),
     ("Maquinaria de mantenimiento de césped", 80000, 110000, 220000, "maquinaria", "Parte de ocasión"),
@@ -120,7 +123,8 @@ MANT2_EXTRA = [
     ("Materiales, renovación y agua del segundo campo", 35700, "mant"),
 ]
 RECINTO = [
-    ("Electricidad de módulos e iluminación", 30000, "estimacion"),
+    ("Electricidad de módulos, piscinas e iluminación", 45000, "estimacion"),
+    ("Tratamiento de agua y mantenimiento de las piscinas", 8000, "estimacion"),
     ("Mantenimiento de módulos, equipos e instalaciones", 15000, "estimacion"),
     ("Limpieza", 18000, "estimacion"),
     ("Seguros", 12000, "estimacion"),
@@ -132,7 +136,8 @@ REPOSICION = [  # (elemento, coste, vida en años, fuente)
     ("Electrónica de riego y bombeo", 30000, 15, "estimacion"),
     ("Maquinaria de césped", 110000, 10, "maquinaria"),
     ("Torres de luz LED", 80000, 10, "torres"),
-    ("Equipamiento de gimnasio y recuperación", 150000, 8, "gimnasio"),
+    ("Equipamiento de gimnasio y recuperación", 300000, 10, "gimnasio"),
+    ("Depuración y climatización de las piscinas", 120000, 15, "nivel"),
     ("Renovación interior de módulos", 60000, 12, "modulos"),
     ("Grada", 58000, 20, "grada"),
 ]

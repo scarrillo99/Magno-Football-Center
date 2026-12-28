@@ -15,7 +15,7 @@
   const escena = new T.Scene();
   escena.background = new T.Color(CIELO);
   escena.fog = new T.Fog(CIELO, 520, 1500);
-  const camara = new T.PerspectiveCamera(42, 1, 1, 3000);
+  const camara = new T.PerspectiveCamera(42, 1, 0.3, 3000);
 
   escena.add(new T.HemisphereLight(0xffffff, 0x8f8a70, 0.78));
   const sol = new T.DirectionalLight(0xfff1d6, 0.95);
@@ -28,7 +28,8 @@
 
   const M = (color, extra) => new T.MeshLambertMaterial(Object.assign({ color }, extra || {}));
   const mat = {
-    crema: M(0xf1efe6), tejado: M(0x2a2a26), negro: M(0x141412), oro: M(0xc39a52), acero: M(0x8e979c),
+    crema: M(0xf1efe6), madera: M(0xb4592f), maderaClara: M(0xd9a05b, { side: T.DoubleSide }), teja: M(0x8a5a3c, { side: T.DoubleSide }), blanco: M(0xf4f4f0, { side: T.BackSide }),
+    cristal: new T.MeshBasicMaterial({ color: 0xbfe3ee, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false }), goma: M(0x4a4f55), azul: M(0x3f7fb5), granate: M(0x9a3b45), tartan: M(0x3f9a4f), gres: M(0xd8cdb8), piscina: M(0x1f5560), tejado: M(0x2a2a26), negro: M(0x141412), oro: M(0xc39a52), acero: M(0x8e979c),
     grava: M(0xb7b09c), agua: M(0x4aa3c4), vidrio: M(0x24343c), tronco: M(0x5b4a35),
     olivo: M(0x6f7f4a), arbol: M(0x3f6b3a), tierra: M(0xa39a7c), borde: M(0x2c7a4a),
     foco: new T.MeshBasicMaterial({ color: 0xfff3c4 }), red: new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false }),
@@ -127,26 +128,72 @@
   campo(fase1, D.campo1, false);
   campo(fase2, D.campo2, true);
 
-  // ---- módulos prefabricados ----
-  function modulo(grupo, u0, u1, v0, v1) {
-    caja(grupo, u0, u1, v0, v1, 3.1, mat.crema, 0.25);
-    caja(grupo, u0 - 0.4, u1 + 0.4, v0 - 0.4, v1 + 0.4, 0.22, mat.tejado, 3.35);
-    caja(grupo, u0, u1, v0, v1, 0.25, mat.negro, 0);
+  // ---- módulos de madera, gimnasio acristalado y zona de recuperación ----
+  function cubierta(grupo, u0, u1, v0, v1, yBase, alto, material) {       // a dos aguas, cumbrera a lo largo de v
+    const w = (u1 - u0) / 2 + 0.7, f = new T.Shape([new T.Vector2(-w, 0), new T.Vector2(w, 0), new T.Vector2(0, alto)]);
+    const m = sombra(new T.Mesh(new T.ExtrudeGeometry(f, { depth: (v1 - v0) + 1, bevelEnabled: false }), material));
+    m.position.set((u0 + u1) / 2, yBase, -v1 - 0.5); grupo.add(m); return m;
+  }
+  function ventanas(grupo, u0, u1, v0, v1) {
     const n = Math.max(2, Math.round((v1 - v0) / 3));
-    for (let i = 0; i < n; i++) {                       // ventanas a los dos lados largos
+    for (let i = 0; i < n; i++) {
       const v = v0 + (i + 0.5) * (v1 - v0) / n;
-      [u1 + 0.02, u0 - 0.02].forEach(u => {
-        const w = new T.Mesh(new T.PlaneGeometry(1.7, 1.25), mat.vidrio);
-        w.rotation.y = u > u0 ? Math.PI / 2 : -Math.PI / 2; w.position.set(u, 2, -v); grupo.add(w);
-      });
+      [u1 + 0.03, u0 - 0.03].forEach(u => { const w = new T.Mesh(new T.PlaneGeometry(1.3, 1.5), mat.vidrio); w.rotation.y = u > u0 ? Math.PI / 2 : -Math.PI / 2; w.position.set(u, 1.75, -v); grupo.add(w); });
     }
   }
-  D.modulos.forEach(m => modulo(fase1, m[1], m[2], m[3], m[4]));
+  function modulo(grupo, u0, u1, v0, v1) {
+    caja(grupo, u0, u1, v0, v1, 2.8, mat.madera, 0.2); caja(grupo, u0 - 0.1, u1 + 0.1, v0 - 0.1, v1 + 0.1, 0.2, mat.negro, 0);
+    cubierta(grupo, u0, u1, v0, v1, 3.0, 1.5, mat.teja); ventanas(grupo, u0, u1, v0, v1);
+  }
+  function gimnasio(grupo, u0, u1, v0, v1) {
+    const cx = (u0 + u1) / 2, alto = 3.6;
+    plano(grupo, u0, u1, v0, v1, mat.goma, 0.22);                                              // suelo técnico por zonas
+    plano(grupo, cx + 1.4, u1, v0, v1, mat.azul, 0.23); plano(grupo, u0, cx - 3.4, v0 + 13, v1, mat.granate, 0.23);
+    const c = document.createElement('canvas'); c.width = 64; c.height = 512; const x = c.getContext('2d');
+    x.fillStyle = '#3f9a4f'; x.fillRect(0, 0, 64, 512); x.strokeStyle = '#fff'; x.lineWidth = 3; x.strokeRect(2, 2, 60, 508);
+    for (let i = 1; i < 25; i++) { x.beginPath(); x.moveTo(8, i * 20.5); x.lineTo(56, i * 20.5); x.stroke(); }
+    const pista = new T.Mesh(new T.PlaneGeometry(2.6, v1 - v0 - 1), new T.MeshLambertMaterial({ map: new T.CanvasTexture(c) }));
+    pista.rotation.x = -Math.PI / 2; pista.position.set(cx - 1, 0.25, -(v0 + v1) / 2); grupo.add(pista);
+    for (let v = v0; v <= v1 + 0.01; v += (v1 - v0) / 5) [u0, u1].forEach(u => caja(grupo, u - 0.14, u + 0.14, v - 0.14, v + 0.14, alto, mat.madera, 0.2));
+    [[u0, v0, u0, v1], [u1, v0, u1, v1], [u0, v0, u1, v0], [u0, v1, u1, v1]].forEach(l => {            // paños de cristal
+      const largo = Math.hypot(l[2] - l[0], l[3] - l[1]), m = new T.Mesh(new T.PlaneGeometry(largo, 2.5), mat.cristal);
+      m.position.set((l[0] + l[2]) / 2, 1.5, -(l[1] + l[3]) / 2); if (l[0] === l[2]) m.rotation.y = Math.PI / 2; grupo.add(m);
+      const z = new T.Mesh(new T.PlaneGeometry(largo, 0.9), mat.maderaClara); z.position.set((l[0] + l[2]) / 2, 3.25, -(l[1] + l[3]) / 2); if (l[0] === l[2]) z.rotation.y = Math.PI / 2; grupo.add(z);
+    });
+    cubierta(grupo, u0, u1, v0, v1, alto + 0.2, 1.7, mat.maderaClara);
+    for (let v = v0 + 2; v < v1; v += 2.6) caja(grupo, u0, u1, v - 0.1, v + 0.1, 0.3, mat.maderaClara, alto - 0.1);   // vigas
+    for (let i = 0; i < 4; i++) {                                                               // racks
+      const v = v0 + 4 + i * 2.6, u = u0 + 2.4;
+      [[u - 0.9, v - 0.6], [u + 0.9, v - 0.6], [u - 0.9, v + 0.6], [u + 0.9, v + 0.6]].forEach(q => caja(grupo, q[0] - 0.05, q[0] + 0.05, q[1] - 0.05, q[1] + 0.05, 2.5, mat.negro, 0.25));
+      caja(grupo, u - 0.95, u + 0.95, v - 0.65, v - 0.55, 0.08, mat.negro, 2.7); caja(grupo, u - 0.95, u + 0.95, v + 0.55, v + 0.65, 0.08, mat.negro, 2.7);
+      caja(grupo, u - 1.1, u + 1.1, v - 0.03, v + 0.03, 0.06, mat.acero, 1.45);
+      [u - 1.05, u + 1.05].forEach(q => { const d = new T.Mesh(new T.CylinderGeometry(0.23, 0.23, 0.08, 16), i % 2 ? mat.oro : mat.tartan); d.rotation.z = Math.PI / 2; d.position.set(q, 1.48, -v); grupo.add(d); });
+    }
+    for (let i = 0; i < 6; i++) { const v = v0 + 15 + i * 1.3;                                  // bicicletas
+      caja(grupo, u0 + 1.2, u0 + 2.3, v - 0.2, v + 0.2, 0.55, mat.negro, 0.5); caja(grupo, u0 + 2.2, u0 + 2.32, v - 0.25, v + 0.25, 0.7, mat.negro, 0.7); }
+    for (let i = 0; i < 4; i++) { const v = v0 + 3 + i * 5.2;                                   // máquinas y bancos
+      caja(grupo, u1 - 3, u1 - 1.2, v - 0.5, v + 0.5, 1.5, mat.acero, 0.25); caja(grupo, u1 - 2.8, u1 - 1.4, v + 1.4, v + 1.9, 0.5, mat.negro, 0.25); }
+    caja(grupo, u1 - 0.9, u1 - 0.4, v0 + 1, v1 - 1, 0.9, mat.negro, 0.25);                       // mancuernero
+  }
+  function recuperacion(grupo, u0, u1, v0, v1) {
+    modulo(grupo, u0, u1, v0, v1);
+    const dentro_ = sombra(new T.Mesh(new T.BoxGeometry(u1 - u0 - 0.3, 2.7, v1 - v0 - 0.3), mat.blanco), false); dentro_.position.set((u0 + u1) / 2, 1.6, -(v0 + v1) / 2); grupo.add(dentro_);
+    plano(grupo, u0 + 0.15, u1 - 0.15, v0 + 0.15, v1 - 0.15, mat.gres, 0.27);
+    function vaso(a, b, c, d, color) { plano(grupo, a, b, c, d, mat.piscina, 0.29); const w = new T.Mesh(new T.PlaneGeometry(b - a - 0.5, d - c - 0.5), new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.82 })); w.rotation.x = -Math.PI / 2; w.position.set((a + b) / 2, 0.31, -(c + d) / 2); grupo.add(w); }
+    vaso(u0 + 5, u1 - 1, v0 + 4.5, v1 - 1.2, 0x2f8f9a); vaso(u0 + 1, u0 + 4, v0 + 7, v1 - 1.2, 0x7fd0e0);
+    caja(grupo, u1 - 1.1, u1 - 0.7, (v0 + v1) / 2 + 1, (v0 + v1) / 2 + 2, 1.1, mat.acero, 0.3);                // cañón de cascada
+    [[u0 + 5.6, v0 + 4.5], [u0 + 6.2, v0 + 4.5]].forEach(q => caja(grupo, q[0] - 0.03, q[0] + 0.03, q[1] - 0.03, q[1] + 0.03, 1.1, mat.acero, 0.3));
+    [0, 1].forEach(i => caja(grupo, u0 + 1 + i * 2.6, u0 + 3 + i * 2.6, v0 + 1, v0 + 1.8, 0.7, mat.crema, 0.3));   // camillas
+  }
+  modulo(fase1, D.modulos[0][1], D.modulos[0][2], D.modulos[0][3], D.modulos[0][4]);
+  modulo(fase1, D.modulos[1][1], D.modulos[1][2], D.modulos[1][3], D.modulos[1][4]);
+  gimnasio(fase1, D.modulos[2][1], D.modulos[2][2], D.modulos[2][3], D.modulos[2][4]);
+  recuperacion(fase1, D.modulos[3][1], D.modulos[3][2], D.modulos[3][3], D.modulos[3][4]);
   D.modulos2.forEach(m => modulo(fase2, m[1], m[2], m[3], m[4]));
-  // pérgola de entrada y banda dorada de marca en las oficinas
+  // rótulo dorado de marca y pérgola de entrada en las oficinas
   (function () {
     const o = D.modulos[0];
-    caja(fase1, o[1] - 0.05, o[2] + 0.05, o[4] - 0.3, o[4] + 0.06, 0.7, mat.oro, 2.6);
+    caja(fase1, o[1] + 1, o[2] - 1, o[4] + 0.02, o[4] + 0.1, 0.8, mat.oro, 2.0);
     caja(fase1, o[1] + 2, o[2] - 2, o[4], o[4] + 4, 0.14, mat.tejado, 3.0);
     [[o[1] + 2.2, o[4] + 3.8], [o[2] - 2.2, o[4] + 3.8]].forEach(p => caja(fase1, p[0] - 0.08, p[0] + 0.08, p[1] - 0.08, p[1] + 0.08, 3, mat.negro, 0));
   })();
@@ -261,18 +308,20 @@
     const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true, sizeAttenuation: false }));
     const k = (ancho || 26) / 26 * 0.13; s.scale.set(k, k * 112 / 512, 1); s.position.set(u, y, -v); s.renderOrder = 5; grupo.add(s); return s;
   }
-  rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Sede Magno', 88, 78, 10); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
-  rotulo(fase1, 'Depósito de riego', 72, 22, 9, 30); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
+  rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Oficinas Magno', 88, 78, 10, 30); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
+  rotulo(fase1, 'Depósito de riego', 70, 20, 9, 30); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Recuperación', 74, 44, 8); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
   rotulo(fase2, 'Campo 2', 172, -45, 9); rotulo(soloFase1, 'Fase 2 · parcela sur', 165, -50, 12, 34); rotulo(escena, 'Marbella Football Center', 262, 20, 16, 42);
 
   // ---- cámara: órbita con el dedo o el ratón, y recorrido guiado ----
   const PARADAS = [
     { n: 'Vista general', p: [-30, 120, 215], t: [112, 0, -6], d: 'Dos parcelas, 39.571 m². La franja roja es la línea de alta tensión: queda libre.' },
     { n: 'Acceso y flota', p: [22, 11, -112], t: [62, 1, -72], d: 'Entrada por el camino norte. Furgonetas para recoger clientes y coches de alquiler.' },
-    { n: 'Sede Magno', p: [64, 6.5, -34], t: [89, 2.5, -66], d: 'Oficinas, vestuarios, gimnasio y recuperación en módulos desmontables.' },
+    { n: 'Sede Magno', p: [58, 9, -112], t: [86, 2, -66], d: 'Oficinas de Magno y vestuarios en módulos de madera desmontables, junto al campo.' },
+    { n: 'Gimnasio', p: [88.5, 2.1, -27.2], t: [87.6, 1.5, -47], d: 'Gimnasio de madera y cristal con pista de sprint, racks, bicicletas y máquinas, con vistas al campo.' },
+    { n: 'Recuperación', p: [69.2, 2.2, -39.2], t: [76.5, 0.4, -46.5], d: 'Piscina, vaso de contraste y camillas de fisioterapia.' },
     { n: 'Campo 1', p: [103, 6, -4], t: [160, 0, -58], d: 'Césped natural, 105 × 68 m, divisible en dos de fútbol 7. Cuatro torres de luz móviles.' },
     { n: 'Grada', p: [150, 5, -52], t: [151, 2, -15], d: 'Grada móvil de 250 plazas en la banda sur.' },
-    { n: 'Riego', p: [46, 9, 4], t: [72, 2, -22], d: 'Agua regenerada: toma en el camino oeste, depósito desmontable y bombeo.' },
+    { n: 'Riego', p: [44, 9, 6], t: [70, 2, -20], d: 'Agua regenerada: toma en el camino oeste, depósito desmontable y bombeo.' },
     { n: 'Línea eléctrica', p: [-14, 46, 96], t: [70, 8, 30], d: 'Bajo la línea no hay campos ni módulos. La anchura de la franja la fija la compañía.' },
     { n: 'Fase 2', p: [286, 96, 136], t: [158, 0, 14], d: 'Segundo campo en la parcela sur, con sus vestuarios y una segunda grada.', fase: 2 },
   ];
