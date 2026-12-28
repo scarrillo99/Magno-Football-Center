@@ -84,6 +84,7 @@
     $('t-recinto').tBodies[0].innerHTML = rr.join('');
     Object.keys(window.FACT_T || {}).forEach(k => { const t = $('v-' + k); if (t) t.innerHTML = window.FACT_T[k]; });
     Object.keys(window.F7_T || {}).forEach(k => { const t = $('v-' + k); if (t) t.innerHTML = window.F7_T[k]; });
+    Object.keys(window.LINEA_T || {}).forEach(k => { const t = $('v-' + k); if (t) t.innerHTML = window.LINEA_T[k]; });
     Object.keys(window.VIABLE_T || {}).forEach(k => { const t = $('v-' + k); if (t) t.innerHTML = window.VIABLE_T[k]; });
     const sv = C.servicio; $('t-servicio').tBodies[0].innerHTML = sv.precios.map(p => fila([eur(p[0]) + ' al mes', { v: eur(p[1]) }, { v: p[2] }])).join(''); $('sv-coste').textContent = eur(sv.coste);
     $('r-zonas').innerHTML = zonas.map(z => '<div class="tarjeta"><span class="etq">' + z + '</span><span class="cifra">' + eur(tz(z)) + '</span><p>' + txt[z] + '</p></div>').join('');

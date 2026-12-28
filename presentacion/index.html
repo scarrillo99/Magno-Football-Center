@@ -383,7 +383,7 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
 <section id="recinto">
   <span class="ceja">02 · El recinto</span>
   <h2>Plano de implantación</h2>
-  <p class="entrada">Una línea de alta tensión cruza la mitad oeste de la finca. Los campos, los módulos y las torres de luz van en la mitad este, fuera de su franja.</p>
+  <p class="entrada">Una línea de alta tensión cruza la mitad oeste de la finca. Los campos, los módulos y las torres de luz van en la mitad este, fuera de una franja supuesta de 30 m. Que eso baste no está confirmado: la contingencia está en la sección de riesgos.</p>
   <div class="fila" role="group" aria-label="Fase del plano"><button type="button" id="pl1" aria-pressed="true">Fase 1 · un campo</button><button type="button" id="pl2" aria-pressed="false">Fase 2 · dos campos</button></div>
   <div class="plano-marco" id="plano"><img src="aerea.jpg" alt="Foto aérea de la finca" style="width:100%;display:block"></div>
   <div class="leyenda">
@@ -538,12 +538,38 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
       <tr><td>Permiso en suelo rústico</td><td>Sin autorización no hay proyecto</td><td>Compra condicionada; instalaciones desmontables; consulta previa en Urbanismo</td></tr>
       <tr><td>Agua</td><td>Sin caudal suficiente no hay césped natural</td><td>Solicitud nueva presentada el 28/12/2026; no comprar sin disponibilidad escrita</td></tr>
       <tr><td>Precio del suelo</td><td>100 €/m² está por encima del valor rústico</td><td>Tasación independiente; el suelo linda con el polígono</td></tr>
-      <tr><td>Línea de alta tensión</td><td>Deja libre la mitad oeste</td><td>Diseño fuera de la franja; conformidad escrita de la compañía</td></tr>
+      <tr><td>Línea eléctrica aérea</td><td>La licencia puede exigir franja más ancha, o desviar, elevar o soterrar la línea a costa del promotor</td><td>Diseño fuera de una franja de 30 m; informes escritos de la compañía y de Industria antes de comprar; contingencia separada, abajo</td></tr>
       <tr><td>Sobrecoste de obra</td><td>Parcela en ladera sin topográfico</td><td>Contingencia del 12 %; topográfico y precio cerrado antes de la obra</td></tr>
       <tr><td>Salinidad del agua</td><td>El agua regenerada puede llevar sales que dañan el césped</td><td>Campo ya previsto sobre arena con drenaje; analítica pedida a ACOSOL para elegir la variedad</td></tr>
       <tr><td>Actividad insuficiente</td><td>El recinto no cubre su coste anual</td><td>Compromisos de clientes antes de la obra; el suelo respalda parte del capital</td></tr>
       <tr><td>Financiación del IVA</td><td>Pico de caja superior a la inversión</td><td>Devolución mensual de IVA o póliza puente</td></tr>
     </tbody></table></div>
+  <h3>Línea eléctrica aérea: riesgo normativo y contingencia</h3>
+  <p class="aviso">No está confirmado que el diseño actual sea compatible con la línea, ni que haya que soterrarla. Hoy no se conoce ni el titular ni la tensión. El caso base no incluye ningún coste por la línea: la contingencia va aparte.</p>
+  <h3>Qué dice la norma</h3>
+  <div class="tabla"><table id="v-ln_norma"></table></div>
+  <p class="nota">Base normativa facilitada por Samuel, resumida sin añadir artículos. Debe contrastarla un técnico con el texto consolidado y con los informes de la compañía y de Industria.</p>
+  <h3>Tres escenarios</h3>
+  <div class="tabla"><table id="v-ln_escenarios"></table></div>
+  <h3>Contingencia, fuera del caso base</h3>
+  <div class="tabla"><table id="v-ln_contingencia"></table></div>
+  <ul>
+    <li><strong>Son órdenes de magnitud.</strong> Estimación propia, sin presupuesto, sin proyecto y sin conocer la tensión. Solo sirven para saber qué se arriesga antes de pedir el informe.</li>
+    <li><strong>La tensión lo decide todo.</strong> En media tensión, soterrar es una partida asumible. En 132 a 220 kV puede superar la cuarta parte de la inversión de la versión viable o no ser viable.</li>
+    <li><strong>No se suma.</strong> La inversión base sigue en 7,56 M€ en la versión viable y 10,71 M€ en la completa.</li>
+  </ul>
+  <h3>Qué queda cerca de la línea en el diseño actual</h3>
+  <div class="tabla"><table id="v-ln_distancias"></table></div>
+  <ul>
+    <li><strong>Con 30 m de franja, 15 m a cada lado del eje, todo queda fuera.</strong> El depósito de riego estaba 2,7 m dentro y se ha desplazado.</li>
+    <li><strong>Con 40 m ya no.</strong> Entrarían el fútbol 7, el depósito y, en la fase 2, los segundos vestuarios y el almacén. El fútbol 7 no tiene hueco para moverse: habría que quitarlo o rehacer la parcela sur.</li>
+    <li><strong>Con 50 m.</strong> Entrarían además el pabellón de salud y rendimiento, la sauna, parte del aparcamiento y una torre de luz de la fase 2.</li>
+    <li><strong>El campo de fútbol 11 de la fase 1 está a 51 m del eje.</strong> Es lo más protegido del diseño.</li>
+    <li><strong>Lo que cruza bajo la línea.</strong> La valla, el seto de seguridad, el arbolado perimetral y el acceso. Bajo la línea, el arbolado debe ser de porte bajo y la valla metálica ir puesta a tierra, según indique la compañía.</li>
+    <li><strong>Medidas tomadas de la foto aérea.</strong> El trazado y las distancias reales exigen levantamiento topográfico.</li>
+  </ul>
+  <h3>Datos que faltan y hay que pedir</h3>
+  <div class="tabla"><table id="v-ln_datos"></table></div>
 </section>
 
 <section id="propuesta">
@@ -574,6 +600,7 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
 <script src="cifras.js"></script>
 <script src="viable_tablas.js"></script>
 <script src="f7_tablas.js"></script>
+<script src="linea_tablas.js"></script>
 <script src="facturacion_tablas.js"></script>
 <script src="escena3d.js"></script>
 <script src="pagina.js"></script>
