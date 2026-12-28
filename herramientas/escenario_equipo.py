@@ -21,7 +21,11 @@ CENTRO = [("Mantenimiento del campo: dos jardineros, productos, agua y maquinari
           ("Recinto: electricidad, limpieza, seguros, seguridad, tributos", 88000),
           ("Reserva de reposición", 62650)]
 # (línea, [prudente, base, alto] de ingreso, margen que queda en la empresa, hipótesis)
-LINEAS = [("Campo propio", [300 * 400, 450 * 400, 600 * 400], 1.0, "300 / 450 / 600 horas a 400 €/h"),
+# Tarifas publicadas del folleto de sesiones individuales de MFC (sin IVA, por 60 minutos)
+TARIFAS = {"Marbella Football Center": (350, 1200), "La Quinta": (380, 1300), "Banús": (250, 900), "Estepona": (250, 900), "Atalaya": (250, 900)}
+F7, F11, GIMNASIO = 350, 1200, 60   # tarifa propia = la de Marbella Football Center
+# El campo entra solo con el volumen real de 2026 (63.360 €); las horas adicionales van en sensibilidad, sin suponer ocupación
+LINEAS = [("Campo propio, volumen real de 2026", [63360, 63360, 63360], 1.0, "132 horas a 480 €, facturadas en 2026"),
           ("Entrenador", [90000, 150000, 220000], 0.30, "Margen del 30 % tras pagar al entrenador"),
           ("Gimnasio y recuperación", [20000, 40000, 70000], 0.90, "Instalación propia"),
           ("Servicio Magno", [30000, 50000, 80000], 1.0, "Porcentaje de servicio"),
@@ -51,6 +55,11 @@ if __name__ == "__main__":
     print("equilibrio margen", f(fijo / (1 - VARIABLE)), "con retorno", f((fijo + CAPITAL * RETORNO) / (1 - VARIABLE)))
     for a in (2025, 2026):
         c = CONCEPTO[a]["Campo"]; print(a, "ahorro campo 50/65/80", [f(c * p) for p in (.5, .65, .8)])
+    print("coste lista 2026", f(63360 / 480 * F7), round(F7 / 480 * 100), "%")
+    for n, e in zip(("prudente", "base", "alto"), esc):
+        falta = max(0, -e["resultado"]) / (1 - VARIABLE); print(n, "horas extra F7", f(falta / F7), "F11", f(falta / F11))
+        falta = max(0, CAPITAL * RETORNO - e["resultado"]) / (1 - VARIABLE); print("   con retorno F7", f(falta / F7), "F11", f(falta / F11))
+    print("recinto solo: F7", f(247450 / F7), "F11", f(247450 / F11))
     wb = Workbook(); ws = wb.active; ws.title = "Facturación real"
     ws.append(["Base sin IVA"] + MESES + ["Total"])
     for a in REAL: ws.append([a] + REAL[a] + [f"=SUM(B{ws.max_row + 1}:M{ws.max_row + 1})"])
