@@ -9,10 +9,13 @@ SS = 1.32
 PERIMETRO_NORTE = 598            # m, contorno de la parcela norte medido sobre el plano
 PRIMA_OPCION = 60000             # hipótesis: 3 % del precio de la parcela sur, a descontar del precio; plazo 3 años
 L = PERIMETRO_NORTE
-# Cerramiento de seguridad: la valla rígida protege desde el primer día y queda dentro del seto cuando este cierra
-CERRAMIENTO = [("Valla de panel rígido de acero de 2,5 m con remate antiescalada, por el interior del seto", f"{L} m", L * 55, L * 70, L * 95, "55 / 70 / 95 €/m"),
-               ("Seto denso en doble fila al tresbolillo: ciprés de 1,75 a 2 m y espino de fuego intercalado, plantado", f"{L} m", L * 45, L * 60, L * 85, "Unas 2 plantas por metro; 45 / 60 / 85 €/m"),
-               ("Riego por goteo en doble línea con programador", f"{L} m", L * 6, L * 8, L * 12, "6 / 8 / 12 €/m"),
+# Cerramiento de seguridad abierto a la vista: la valla transparente es la barrera; el seto bajo espinoso impide acercarse a ella;
+# los cipreses columnares espaciados dan presencia sin cerrar. Nada opaco por encima de 1,1 m.
+N_CIPRES = round(L / 8)
+CERRAMIENTO = [("Valla de panel rígido de malla fina de 2,5 m, lacada en antracita, con remate antiescalada: se ve a través", f"{L} m", L * 55, L * 70, L * 95, "55 / 70 / 95 €/m"),
+               ("Seto bajo defensivo de 1,1 m por fuera de la valla: espino de fuego y agracejo, tres plantas por metro", f"{L} m", L * 18, L * 25, L * 36, "18 / 25 / 36 €/m"),
+               ("Cipreses columnares de 3 a 3,5 m, uno cada 8 m", f"{N_CIPRES}", N_CIPRES * 130, N_CIPRES * 180, N_CIPRES * 260, "130 / 180 / 260 € plantado"),
+               ("Riego por goteo con programador", f"{L} m", L * 6, L * 8, L * 12, "6 / 8 / 12 €/m"),
                ("Diez cámaras perimetrales con analítica de vídeo, conectadas a central de alarmas", "10", 12000, 18000, 28000, "Una cada 60 m; avisan al vigilante")] + RE.MURO[1:]
 CASETA = ("Caseta de control de madera junto a la entrada: puesto de vigilancia, aseo con ducha y zona de descanso (24 m²)", 24 * 1400, 24 * 1800, 24 * 2400, "madera", "1.400 / 1.800 / 2.400 €/m²")
 CASETA_EQUIPO = ("Puesto de control: monitores, grabador, comunicaciones, mobiliario y cocina pequeña", 7000, 9000, 13000, "estimacion", "")
@@ -20,7 +23,7 @@ CASETA_EQUIPO = ("Puesto de control: monitores, grabador, comunicaciones, mobili
 HORAS_NOCHE, NOCHES, TARIFA_VIGILANTE = 8, 365, (17, 20, 24)   # €/h facturados por vigilante sin arma, con nocturnidad y festivos: estimación propia
 JORNADA_CONVENIO = 1782                                        # horas anuales de un vigilante a jornada completa
 VIGILANCIA = tuple(HORAS_NOCHE * NOCHES * t for t in TARIFA_VIGILANTE)
-SETO_MANT = [("Dos podas al año", L * 6), ("Reposición de plantas falladas y abonado", 1000), ("Agua y revisión del goteo", 500)]
+SETO_MANT = [("Dos recortes al año del seto bajo", L * 4), ("Reposición de plantas falladas y abonado", 1000), ("Agua y revisión del goteo", 500)]
 QUITAR_OBRA = ("Pabellón de recuperación",)
 ETAPA_POSTERIOR = [("Pabellón de recuperación con piscina y vaso de contraste", 675000, "obra"), ("Cabina de crioterapia de cuerpo entero", 90000, "equipo"), ("Dinamómetro isocinético", 60000, "equipo")]
 # Palancas adicionales, no aprobadas: las decide Samuel
@@ -37,7 +40,7 @@ def obra_viable(quitar=()):
     o = []
     for p in M.OBRA1:
         if p[0].startswith(QUITAR_OBRA): continue
-        if p[0].startswith("Muro perimetral"): p = ("Cerramiento de seguridad de la parcela norte: valla rígida, seto denso, cámaras, accesos y redes", *RE.suma(CERRAMIENTO), "vallado", "598 m de valla rígida y seto denso")
+        if p[0].startswith("Muro perimetral"): p = ("Cerramiento de seguridad de la parcela norte: valla transparente, seto bajo espinoso, cipreses, cámaras, accesos y redes", *RE.suma(CERRAMIENTO), "vallado", "598 m de valla transparente, seto bajo espinoso y cipreses")
         o.append(p)
     o.append(CASETA)
     for nombre, tipo, imp, _ in PALANCAS:
@@ -66,7 +69,7 @@ RECINTO_V = [("Electricidad de módulos, saunas e iluminación, sin piscina clim
              ("Mantenimiento de módulos, madera exterior, equipos y jardinería", 22000), ("Limpieza", 18000),
              ("Licencias de vídeo y seguimiento, consumibles y mantenimiento de equipos", EQ.COSTE_GASTOS - 5000),
              ("Seguros", 10000), ("Central de alarmas y mantenimiento de cámaras", 8000),
-             ("Vigilante nocturno de empresa de seguridad: 8 horas, 365 noches", VIGILANCIA[1]), ("Mantenimiento del seto: podas, reposición y riego", sum(v for _, v in SETO_MANT)), ("Impuesto de bienes inmuebles, tasas y gestoría", 4000)]
+             ("Vigilante nocturno de empresa de seguridad: 8 horas, 365 noches", VIGILANCIA[1]), ("Mantenimiento del seto bajo y los cipreses", sum(v for _, v in SETO_MANT)), ("Impuesto de bienes inmuebles, tasas y gestoría", 4000)]
 def centro_v():
     mant = sum(p[1] for p in M.MANT1); rec = sum(v for _, v in RECINTO_V)
     repo = sum(c / v for n, c, v, _ in M.REPOSICION if "piscinas" not in n) - 150000 / 10 + 18000 / 8
@@ -209,7 +212,7 @@ def tablas(c):
         ["Puesto de control: monitores, grabador, comunicaciones y mobiliario", f(sg["caseta_equipo"][0]), f(sg["caseta_equipo"][1]), f(sg["caseta_equipo"][2])],
         ["**Inversión en caseta y puesto**"] + ["**" + f(a + b_) + "**" for a, b_ in zip(sg["caseta"], sg["caseta_equipo"])],
         ["Vigilante nocturno, 8 horas las 365 noches: " + n(sg["horas"]) + " horas al año"] + [f(x) + " al año" for x in sg["vigilancia"]],
-        ["Mantenimiento del seto: podas, reposición y riego"] + [f(sum(v for _, v in sg["seto_mant"])) + " al año"] * 3])
+        ["Mantenimiento del seto bajo y los cipreses"] + [f(sum(v for _, v in sg["seto_mant"])) + " al año"] * 3])
     T["plantilla"] = (["Puesto", "Año 1", "Año 2", "Año 3", "Hito de contratación"], [[p[0], f(p[1]), f(p[2]), f(p[3]), p[4]] for p in c["plantilla"]] + [["**Equipo y estructura**"] + ["**" + f(x) + "**" for x in c["equipo"]] + [""]])
     ce = c["centro"]
     T["fijos"] = (["Gastos fijos de la versión viable", "Año 1", "Año 2", "Año 3"], [

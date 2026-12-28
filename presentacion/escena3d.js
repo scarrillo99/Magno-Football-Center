@@ -399,12 +399,18 @@
   // ---- vallado, arbolado y olivar ----
   // muro perimetral completo, con entrada en el camino norte
   const ANILLO = [D.norte[0], D.norte[1]].concat(D.sur.slice(1, 5), D.norte.slice(2));
-  mat.seto = MT(texGrano('#3d6a38', 6000, 0.12));
+  mat.seto = MT(texGrano('#3d6a38', 6000, 0.12)); mat.cipres = M(0x2f5a34);
+  mat.mallaFina = new T.MeshBasicMaterial({ color: 0x1a1a18, transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false });
   function muro(grupo, pts, iPuerta, verde) {
     const tramo = (p, q) => { const dx = q[0] - p[0], dz = -(q[1] - p[1]), l = Math.hypot(dx, dz); if (l < 0.4) return null;
-      const m = sombra(new T.Mesh(new T.BoxGeometry(l, verde ? 2.6 : 2.2, verde ? 1.3 : 0.28), verde ? mat.seto : mat.estuco)); m.position.set((p[0] + q[0]) / 2, verde ? 1.3 : 1.1, -(p[1] + q[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); grupo.add(m);
+      const m = sombra(new T.Mesh(new T.BoxGeometry(l, verde ? 1.1 : 2.2, verde ? 0.9 : 0.28), verde ? mat.seto : mat.estuco)); m.position.set((p[0] + q[0]) / 2, verde ? 0.55 : 1.1, -(p[1] + q[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); grupo.add(m);
       const c = new T.Mesh(new T.BoxGeometry(l + 0.1, 0.1, 0.44), mat.piedra); c.position.set(m.position.x, 2.25, m.position.z); c.rotation.y = m.rotation.y; if (!verde) grupo.add(c);
-      else { const v = new T.Mesh(new T.BoxGeometry(l, 2.75, 0.06), mat.negro); v.position.set(m.position.x, 1.375, m.position.z); v.rotation.y = m.rotation.y; grupo.add(v);      // valla rígida dentro del seto
+      else {                                                                        // valla transparente, postes y cipreses columnares espaciados
+        const v = new T.Mesh(new T.PlaneGeometry(l, 2.5), mat.mallaFina); v.position.set(m.position.x, 1.25, m.position.z); v.rotation.y = m.rotation.y; grupo.add(v);
+        const r = new T.Mesh(new T.BoxGeometry(l, 0.05, 0.05), mat.negro); r.position.set(m.position.x, 2.5, m.position.z); r.rotation.y = m.rotation.y; grupo.add(r);
+        const np = Math.max(1, Math.round(l / 3)), ux = (q[0] - p[0]) / l, uv = (q[1] - p[1]) / l;
+        for (let k = 0; k < np; k++) { const a = p[0] + ux * k * l / np, b = p[1] + uv * k * l / np; caja(grupo, a - 0.04, a + 0.04, b - 0.04, b + 0.04, 2.5, mat.negro, 0); }
+        for (let d = 4; d < l; d += 8) { const a = p[0] + ux * d, b = p[1] + uv * d; const c2 = sombra(new T.Mesh(new T.ConeGeometry(0.55, 4.2, 8), mat.cipres)); c2.position.set(a, 2.5, -b); grupo.add(c2); caja(grupo, a - 0.07, a + 0.07, b - 0.07, b + 0.07, 0.5, mat.maderaOscura, 0); }
         caja(grupo, p[0] - 0.08, p[0] + 0.08, p[1] - 0.08, p[1] + 0.08, 4.5, mat.negro, 0); caja(grupo, p[0] - 0.2, p[0] + 0.2, p[1] - 0.2, p[1] + 0.2, 0.25, mat.acero, 4.4); }   // cámara perimetral
       return m; };
     for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length];
@@ -451,7 +457,7 @@
   const PARADAS = [
     { n: 'Vista general', p: [-30, 120, 215], t: [112, 0, -6], d: 'Dos parcelas, 39.571 m², cerradas por un muro perimetral. La franja roja es la línea de alta tensión: queda libre.' },
     { n: 'Entrada', p: [93, 3.4, -113], t: [80, 2, -93], d: 'Acceso por el camino norte, con muro perimetral, puerta corredera y rótulo de Magno Football Center.' },
-    { n: 'Seguridad', p: [106, 7.5, -110], t: [90, 1.5, -93], d: 'Valla rígida de 2,5 m dentro de un seto denso, cámaras perimetrales y caseta de control con vigilante todas las noches.', version: 'viable' },
+    { n: 'Seguridad', p: [106, 7.5, -110], t: [90, 1.5, -93], d: 'Valla transparente de 2,5 m, seto bajo espinoso y cipreses espaciados: el centro se ve desde fuera y nadie se cuela. Cámaras perimetrales y vigilante todas las noches.', version: 'viable' },
     { n: 'Aparcamiento', p: [38, 13, -104], t: [62, 1, -72], d: 'Aparcamiento de grava estabilizada con plazas marcadas, arbolado y balizas. Furgonetas de Magno y coches de alquiler.' },
     { n: 'Sede Magno', p: [58, 9, -112], t: [86, 2, -66], d: 'Oficinas de Magno y vestuarios en módulos de madera desmontables, junto al campo.' },
     { n: 'Oficinas por dentro', p: [93, 1.75, -71], t: [85, 1.2, -80.5], d: 'Recepción, seis puestos de trabajo, sala de reuniones y zona de espera: concierge, villas, coches y marketing.' },
