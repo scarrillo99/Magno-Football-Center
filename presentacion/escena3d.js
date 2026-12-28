@@ -402,8 +402,11 @@
   mat.seto = MT(texGrano('#3d6a38', 6000, 0.12));
   function muro(grupo, pts, iPuerta, verde) {
     const tramo = (p, q) => { const dx = q[0] - p[0], dz = -(q[1] - p[1]), l = Math.hypot(dx, dz); if (l < 0.4) return null;
-      const m = sombra(new T.Mesh(new T.BoxGeometry(l, verde ? 1.9 : 2.2, verde ? 0.9 : 0.28), verde ? mat.seto : mat.estuco)); m.position.set((p[0] + q[0]) / 2, verde ? 0.95 : 1.1, -(p[1] + q[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); grupo.add(m);
-      const c = new T.Mesh(new T.BoxGeometry(l + 0.1, 0.1, 0.44), mat.piedra); c.position.set(m.position.x, 2.25, m.position.z); c.rotation.y = m.rotation.y; if (!verde) grupo.add(c); return m; };
+      const m = sombra(new T.Mesh(new T.BoxGeometry(l, verde ? 2.6 : 2.2, verde ? 1.3 : 0.28), verde ? mat.seto : mat.estuco)); m.position.set((p[0] + q[0]) / 2, verde ? 1.3 : 1.1, -(p[1] + q[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); grupo.add(m);
+      const c = new T.Mesh(new T.BoxGeometry(l + 0.1, 0.1, 0.44), mat.piedra); c.position.set(m.position.x, 2.25, m.position.z); c.rotation.y = m.rotation.y; if (!verde) grupo.add(c);
+      else { const v = new T.Mesh(new T.BoxGeometry(l, 2.75, 0.06), mat.negro); v.position.set(m.position.x, 1.375, m.position.z); v.rotation.y = m.rotation.y; grupo.add(v);      // valla rígida dentro del seto
+        caja(grupo, p[0] - 0.08, p[0] + 0.08, p[1] - 0.08, p[1] + 0.08, 4.5, mat.negro, 0); caja(grupo, p[0] - 0.2, p[0] + 0.2, p[1] - 0.2, p[1] + 0.2, 0.25, mat.acero, 4.4); }   // cámara perimetral
+      return m; };
     for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length];
       if (i !== iPuerta) { tramo(a, b); continue; }
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]), P = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], t0 = 0.5 - 4.5 / l, t1 = 0.5 + 4.5 / l;
@@ -416,6 +419,8 @@
       const hoja = P(t1 + 2.3 / l), reja = new T.Mesh(new T.BoxGeometry(4.4, 1.9, 0.08), M(0x1a1a18)); reja.position.set(hoja[0], 1.05, -hoja[1] + 0.3); reja.rotation.y = giro; grupo.add(reja);
     }
   }
+  // caseta de control del vigilante nocturno, junto a la entrada
+  modulo(fase1, 90, 95, 88.5, 93.5); mesa(fase1, 93.6, 91, 0.8, 2.4); pantalla(fase1, 93.9, 91, 1.6, 0.5, 1.5, -Math.PI / 2); silla(fase1, 92.8, 91, 1); persona(fase1, 92.2, 92.4, 0x141412);
   muro(gCompleta, ANILLO, 12); muro(gViable1, D.norte, 8, true); muro(gViable2, ANILLO, 12, true);
   poligono(escena, [[40, 93.5], [150, 98.6], [150, 108], [40, 106]], mat.asfalto, 0.06);                                          // camino de acceso norte
   (function () {
@@ -439,13 +444,14 @@
   rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Oficinas Magno', 88, 78, 10, 30); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
   rotulo(fase1, 'Depósito de riego', 57, 25, 9, 30); rotulo(fase1, 'Salud y rendimiento', 74, 26, 8, 30);
   // dron sobre el campo
-  (function () { const g = new T.Group(); g.add(new T.Mesh(new T.BoxGeometry(1.2, 0.3, 1.2), mat.negro)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const h = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.05, 12), mat.acero); h.position.set(q[0], 0.25, q[1]); g.add(h); }); g.position.set(150, 22, -54); fase1.add(g); rotulo(fase1, 'Dron y cámaras', 150, 54, 26, 30); })(); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(gCompleta, 'Recuperación', 74, 44, 8); rotulo(gViable, 'Etapa posterior · piscina', 74, 44, 6, 34); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
+  (function () { const g = new T.Group(); g.add(new T.Mesh(new T.BoxGeometry(1.2, 0.3, 1.2), mat.negro)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const h = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.05, 12), mat.acero); h.position.set(q[0], 0.25, q[1]); g.add(h); }); g.position.set(150, 22, -54); fase1.add(g); rotulo(fase1, 'Dron y cámaras', 150, 54, 26, 30); })(); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Control y seguridad', 92.5, 91, 6.5, 30); rotulo(gCompleta, 'Recuperación', 74, 44, 8); rotulo(gViable, 'Etapa posterior · piscina', 74, 44, 6, 34); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
   rotulo(fase2, 'Campo 2', 172, -45, 9); rotulo(soloFase1, 'Fase 2 · parcela sur', 165, -50, 12, 34); rotulo(escena, 'Marbella Football Center', 262, 20, 16, 42);
 
   // ---- cámara: órbita con el dedo o el ratón, y recorrido guiado ----
   const PARADAS = [
     { n: 'Vista general', p: [-30, 120, 215], t: [112, 0, -6], d: 'Dos parcelas, 39.571 m², cerradas por un muro perimetral. La franja roja es la línea de alta tensión: queda libre.' },
     { n: 'Entrada', p: [93, 3.4, -113], t: [80, 2, -93], d: 'Acceso por el camino norte, con muro perimetral, puerta corredera y rótulo de Magno Football Center.' },
+    { n: 'Seguridad', p: [106, 7.5, -110], t: [90, 1.5, -93], d: 'Valla rígida de 2,5 m dentro de un seto denso, cámaras perimetrales y caseta de control con vigilante todas las noches.', version: 'viable' },
     { n: 'Aparcamiento', p: [38, 13, -104], t: [62, 1, -72], d: 'Aparcamiento de grava estabilizada con plazas marcadas, arbolado y balizas. Furgonetas de Magno y coches de alquiler.' },
     { n: 'Sede Magno', p: [58, 9, -112], t: [86, 2, -66], d: 'Oficinas de Magno y vestuarios en módulos de madera desmontables, junto al campo.' },
     { n: 'Oficinas por dentro', p: [93, 1.75, -71], t: [85, 1.2, -80.5], d: 'Recepción, seis puestos de trabajo, sala de reuniones y zona de espera: concierge, villas, coches y marketing.' },
