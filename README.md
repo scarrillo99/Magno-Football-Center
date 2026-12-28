@@ -30,3 +30,14 @@ La hoja **Ampliaciones** del modelo recoge las comisiones reales del concierge (
 ## Versión vigente (25 de noviembre de 2026)
 
 La hoja **Campus** del modelo es la referencia actual: parte de las líneas de ingreso reales de Magno (jugadores individuales, eventos, comisiones) y compara una primera etapa de un solo campo (2,26 M€) con la de dos campos (3,11 M€). El documento de proyecto que la explica está publicado como «Magno Football Center — Proyecto».
+
+## Versión 3 (28 de diciembre de 2026)
+
+Referencia vigente. Sustituye a todo lo anterior.
+
+- `presentacion/`: presentación a inversores con recorrido 3D del recinto (three.js), plano de implantación por fases, inversión por partidas con su fuente, mantenimiento, caja e IVA y propuesta por tramos.
+- `modelo/Modelo_MFC_v3.xlsx`: modelo de costes con compra de las dos parcelas a 100 €/m². Hojas: Fase 1, Fase 2, Mantenimiento, Suelo, Caja e IVA.
+- `herramientas/geometria.py`: genera `presentacion/datos.js` y los planos a partir de la foto aérea y la superficie catastral.
+- `herramientas/modelo.py`: genera el Excel y `presentacion/cifras.js`. Para cambiar una hipótesis, editar este archivo y ejecutarlo.
+
+El enfoque es de costes: construcción, campo, mantenimiento y viabilidad. Los ingresos no se proyectan aquí.

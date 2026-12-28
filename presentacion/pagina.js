@@ -1,0 +1,89 @@
+// Rellena las tablas de la página a partir de cifras.js (generado por herramientas/modelo.py).
+(function () {
+  const C = window.CIFRAS; if (!C) return;
+  const $ = id => document.getElementById(id);
+  const eur = n => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' €';
+  const mill = n => new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n / 1e6) + ' M€';
+  const fila = (celdas, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' + celdas.map(c => typeof c === 'object' ? '<td class="d">' + c.v + '</td>' : '<td>' + c + '</td>').join('') + '</tr>';
+  const fuente = k => C.fuentes[k] ? C.fuentes[k][0] : '';
+  const b1 = C.f1.base, b2 = C.f2.base, s = C.s1;
+
+  $('k-total').textContent = mill(C.total_compra);
+  $('k-suelo').textContent = Math.round(s.total / C.total_compra * 100) + ' %';
+  $('k-anual').textContent = eur(Math.round(C.coste_anual / 1000) * 1000);
+
+  $('t-suelo').tBodies[0].innerHTML = [
+    fila(['Superficie de las dos parcelas', { v: new Intl.NumberFormat('es-ES').format(s.m2) + ' m²' }]),
+    fila(['Precio a ' + C.precio_m2 + ' €/m²', { v: eur(s.precio) }]),
+    fila(['Transmisiones patrimoniales, 7 %', { v: eur(s.itp) }]),
+    fila(['Notaría, registro y revisión legal (estimación)', { v: eur(s.notaria + s.revision) }]),
+    fila(['Coste total del suelo', { v: eur(s.total) }], 'total')].join('');
+
+  function tablaFase(id, obra, equipo, f, suelo, fondo) {
+    const r = obra.map(p => fila([p[0] + (p[5] ? '<small>' + p[5] + '</small>' : ''), { v: eur(p[2]) }, fuente(p[4])]));
+    r.push(fila(['Obra e instalaciones', { v: eur(f.obra) }, ''], 'total'));
+    equipo.forEach(p => r.push(fila([p[0] + (p[5] ? '<small>' + p[5] + '</small>' : ''), { v: eur(p[2]) }, fuente(p[4])])));
+    r.push(fila(['Honorarios de proyecto y dirección (7 %)', { v: eur(f.honorarios) }, fuente('honorarios')]));
+    r.push(fila(['Estudios: topográfico, geotécnico y ambiental', { v: eur(f.estudios) }, fuente('estimacion')]));
+    r.push(fila(['Impuesto de obra y tasa de licencia (5 %)', { v: eur(f.icio) }, fuente('icio')]));
+    r.push(fila(['Prestación compensatoria por suelo rústico (10 %)', { v: eur(f.prestacion) }, fuente('prestacion')]));
+    r.push(fila(['Contingencia (12 %)', { v: eur(f.contingencia) }, 'Criterio propio para obra en ladera sin topográfico']));
+    r.push(fila(['Total construcción', { v: eur(f.construccion) }, ''], 'total'));
+    if (fondo) r.push(fila(['Apertura y fondo de maniobra', { v: eur(f.fondo) }, fuente('estimacion')]));
+    if (suelo) r.push(fila(['Compra de las dos parcelas, con impuestos y gastos', { v: eur(suelo.total) }, fuente('itp')]));
+    if (suelo) r.push(fila(['Total fase 1', { v: eur(f.construccion + f.fondo + suelo.total) }, ''], 'total'));
+    r.push(fila(['IVA a financiar, recuperable', { v: eur(f.iva) }, fuente('iva')]));
+    $(id).tBodies[0].innerHTML = r.join('');
+  }
+  tablaFase('t-f1', C.obra1, C.equipo1, b1, s, true);
+  tablaFase('t-f2', C.obra2, C.equipo2, b2, null, false);
+
+  const partes = [['Suelo', s.total, '#c39a52'], ['Obra e instalaciones', b1.obra, '#3f8a56'], ['Equipamiento y maquinaria', b1.equipo, '#7fb893'],
+    ['Honorarios, estudios y tributos', b1.honorarios + b1.estudios + b1.icio + b1.prestacion, '#8e979c'], ['Contingencia', b1.contingencia, '#e0a84e'], ['Fondo de maniobra', b1.fondo, '#5f6058']];
+  $('barra').innerHTML = partes.map(p => '<i style="width:' + (p[1] / C.total_compra * 100) + '%;background:' + p[2] + '"></i>').join('');
+  $('barra-ley').innerHTML = partes.map(p => '<span><i style="background:' + p[2] + '"></i>' + p[0] + ' · ' + eur(p[1]) + '</span>').join('');
+
+  const m = [fila(['<strong>Campo 1</strong>', { v: '' }, ''])];
+  C.mant1.forEach(p => m.push(fila([p[0], { v: eur(p[1]) }, fuente(p[2])])));
+  m.push(fila(['Mantenimiento del campo 1', { v: eur(C.mant1.reduce((a, p) => a + p[1], 0)) }, ''], 'total'));
+  C.recinto_l.forEach(p => m.push(fila([p[0], { v: eur(p[1]) }, fuente(p[2])])));
+  m.push(fila(['Resto del recinto', { v: eur(C.recinto) }, ''], 'total'));
+  m.push(fila(['Reserva de reposición', { v: eur(C.repo) }, 'Ver plan de reposición']));
+  m.push(fila(['Coste anual del recinto, fase 1', { v: eur(C.coste_anual) }, ''], 'total'));
+  const extra = C.mant2extra.reduce((a, p) => a + p[1], 0);
+  m.push(fila(['Añadido por el segundo campo', { v: eur(extra + C.repo * 0.6) }, 'Segundo peón, materiales, agua y reposición']));
+  $('t-mant').tBodies[0].innerHTML = m.join('');
+  $('t-repo').tBodies[0].innerHTML = C.reposicion.map(p => fila([p[0], { v: eur(p[1]) }, { v: p[2] + ' años' }, { v: eur(p[1] / p[2]) }])).join('') +
+    fila(['Reserva anual', { v: '' }, { v: '' }, { v: eur(C.repo) }], 'total');
+
+  const cal = C.calendario, tot = [0, 0, 0, 0, 0];
+  const filas = cal.map(l => { l[1].forEach((v, i) => tot[i] += v); return fila([l[0]].concat(l[1].map(v => ({ v: v ? eur(v) : '' })))); });
+  let ac = 0; const acum = tot.map(v => (ac += v));
+  $('t-caja').tBodies[0].innerHTML = filas.join('') + fila(['Salida neta del semestre'].concat(tot.map(v => ({ v: eur(v) }))), 'total') +
+    fila(['Caja acumulada necesaria'].concat(acum.map(v => ({ v: eur(v) }))), 'total');
+
+  $('t-umbral').tBodies[0].innerHTML = [
+    fila(['Mantener el recinto abierto: campo, instalaciones y reposición', { v: eur(C.coste_anual) }]),
+    fila(['Retribuir al 8 % el capital de la fase 1 (' + mill(C.total_compra) + ')', { v: eur(0.08 * C.total_compra) }]),
+    fila(['Umbral anual con compra del suelo', { v: eur(C.umbral_compra) }], 'total')].join('');
+
+  const t = C.tramos;
+  $('t-tramos').tBodies[0].innerHTML = [
+    fila(['Promotor', { v: eur(t.previa) }, 'Estudios, topográfico, proyecto de actuación, expediente de agua y asesores', 'Ya comprometido']),
+    fila(['Tramo A', { v: eur(t.a) }, 'Prima de la opción sobre el suelo, proyecto de ejecución y tasas', 'Informe urbanístico favorable y disponibilidad de agua por escrito']),
+    fila(['Tramo B · suelo', { v: eur(t.b) }, 'Compra de las dos parcelas, impuestos y gastos', 'Autorización urbanística, licencia de obras y concesión de agua']),
+    fila(['Tramo C · obra', { v: eur(t.c) }, 'Campo, sede, instalaciones, equipamiento y apertura', 'Obra a precio cerrado; desembolso por certificaciones']),
+    fila(['Total fase 1', { v: eur(C.total_compra) }, '', ''], 'total')].join('');
+
+  $('l-fuentes').innerHTML = Object.keys(C.fuentes).filter(k => C.fuentes[k][1].length).map(k =>
+    '<li>' + C.fuentes[k][0] + ': ' + C.fuentes[k][1].map(f => '<a href="' + f[1] + '">' + f[0] + '</a>').join('; ') + '</li>').join('');
+
+  // plano por fases
+  const marco = $('plano');
+  function plano(n) {
+    fetch('plano-fase' + n + '.svg').then(r => r.ok ? r.text() : Promise.reject()).then(t => { marco.innerHTML = t; }).catch(() => {});
+    $('pl1').setAttribute('aria-pressed', String(n === 1)); $('pl2').setAttribute('aria-pressed', String(n === 2));
+  }
+  $('pl1').addEventListener('click', () => plano(1)); $('pl2').addEventListener('click', () => plano(2));
+  plano(1);
+})();

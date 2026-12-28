@@ -1,0 +1,345 @@
+// Escena 3D del recinto. Coordenadas del mundo: X = u (este), Z = -v (sur), Y = altura, en metros.
+(function () {
+  const D = window.MFC, T = window.THREE;
+  const lienzo = document.getElementById('escena');
+  const marco = document.getElementById('recorrido');
+  if (!D || !T || !lienzo) { marco && marco.classList.add('sin3d'); return; }
+  let renderer;
+  try { renderer = new T.WebGLRenderer({ canvas: lienzo, antialias: true }); }
+  catch (e) { marco.classList.add('sin3d'); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+  const CIELO = 0xc9dbe6;
+  const escena = new T.Scene();
+  escena.background = new T.Color(CIELO);
+  escena.fog = new T.Fog(CIELO, 520, 1500);
+  const camara = new T.PerspectiveCamera(42, 1, 1, 3000);
+
+  escena.add(new T.HemisphereLight(0xffffff, 0x8f8a70, 0.78));
+  const sol = new T.DirectionalLight(0xfff1d6, 0.95);
+  sol.position.set(-150, 260, 190);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048);
+  Object.assign(sol.shadow.camera, { left: -280, right: 280, top: 280, bottom: -280, near: 10, far: 800 });
+  sol.target.position.set(110, 0, 0);
+  escena.add(sol, sol.target);
+
+  const M = (color, extra) => new T.MeshLambertMaterial(Object.assign({ color }, extra || {}));
+  const mat = {
+    crema: M(0xf1efe6), tejado: M(0x2a2a26), negro: M(0x141412), oro: M(0xc39a52), acero: M(0x8e979c),
+    grava: M(0xb7b09c), agua: M(0x4aa3c4), vidrio: M(0x24343c), tronco: M(0x5b4a35),
+    olivo: M(0x6f7f4a), arbol: M(0x3f6b3a), tierra: M(0xa39a7c), borde: M(0x2c7a4a),
+    foco: new T.MeshBasicMaterial({ color: 0xfff3c4 }), red: new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false }),
+    valla: new T.MeshBasicMaterial({ color: 0x1f2b24, transparent: true, opacity: 0.28, side: T.DoubleSide, depthWrite: false }),
+    franja: new T.MeshBasicMaterial({ color: 0xc8402f, transparent: true, opacity: 0.26, depthWrite: false }),
+  };
+
+  const fase1 = new T.Group(), fase2 = new T.Group(), soloFase1 = new T.Group();
+  escena.add(fase1, fase2, soloFase1);
+
+  function sombra(m, proyecta) { m.castShadow = proyecta !== false; m.receiveShadow = true; return m; }
+  function caja(grupo, u0, u1, v0, v1, alto, material, y0) {
+    const m = sombra(new T.Mesh(new T.BoxGeometry(Math.abs(u1 - u0), alto, Math.abs(v1 - v0)), material));
+    m.position.set((u0 + u1) / 2, (y0 || 0) + alto / 2, -(v0 + v1) / 2);
+    grupo.add(m); return m;
+  }
+  function plano(grupo, u0, u1, v0, v1, material, y) {
+    const m = new T.Mesh(new T.PlaneGeometry(Math.abs(u1 - u0), Math.abs(v1 - v0)), material);
+    m.rotation.x = -Math.PI / 2; m.position.set((u0 + u1) / 2, y, -(v0 + v1) / 2); m.receiveShadow = true;
+    grupo.add(m); return m;
+  }
+  function poligono(grupo, puntos, material, y) {
+    const s = new T.Shape(puntos.map(p => new T.Vector2(p[0], p[1])));
+    const m = new T.Mesh(new T.ShapeGeometry(s), material);
+    m.rotation.x = -Math.PI / 2; m.position.y = y; grupo.add(m); return m;   // (x, y) de la forma -> (X, -Z)
+  }
+  function dentro(p, poli) {
+    let c = false;
+    for (let i = 0, j = poli.length - 1; i < poli.length; j = i++) {
+      const a = poli[i], b = poli[j];
+      if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+
+  // ---- terreno: foto aérea real como suelo ----
+  const lejos = new T.Mesh(new T.PlaneGeometry(4000, 4000), M(0xa59d80));
+  lejos.rotation.x = -Math.PI / 2; lejos.position.y = -0.4; escena.add(lejos);
+  const foto = new T.Group();
+  const texFoto = new T.TextureLoader().load('aerea.jpg', () => pintar());
+  texFoto.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const suelo = new T.Mesh(new T.PlaneGeometry(D.foto.ancho, D.foto.alto), new T.MeshLambertMaterial({ map: texFoto }));
+  suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; foto.add(suelo);
+  foto.position.set(D.foto.centro[0], 0, -D.foto.centro[1]); foto.rotation.y = D.foto.giro;
+  escena.add(foto);
+
+  function contorno(grupo, puntos, color) {
+    const g = new T.BufferGeometry().setFromPoints(puntos.concat([puntos[0]]).map(p => new T.Vector3(p[0], 0.35, -p[1])));
+    grupo.add(new T.Line(g, new T.LineBasicMaterial({ color })));
+  }
+  contorno(escena, D.norte, 0xffe14d); contorno(escena, D.sur, 0xffe14d);
+  // explanada de la zona construida, para que de cerca no se vea la foto ampliada
+  const explanada = M(0xd3c9ab);
+  poligono(fase1, [[38, 8], [209, 8], [211, 90], [40, 90]], explanada, 0.05).receiveShadow = true;
+  poligono(fase2, [[100, 8], [209, 8], [211, -100], [128, -100], [100, -64]], explanada, 0.05).receiveShadow = true;
+
+  // ---- campo de césped con sus líneas ----
+  function texturaCampo() {
+    const c = document.createElement('canvas'); c.width = 1050; c.height = 680;
+    const x = c.getContext('2d');
+    for (let i = 0; i < 14; i++) { x.fillStyle = i % 2 ? '#2f9a57' : '#2a8c4e'; x.fillRect(i * 75, 0, 75, 680); }
+    x.strokeStyle = '#f4f7f2'; x.lineWidth = 3;
+    x.strokeRect(2, 2, 1046, 676);
+    x.beginPath(); x.moveTo(525, 0); x.lineTo(525, 680); x.stroke();
+    x.beginPath(); x.arc(525, 340, 91.5, 0, Math.PI * 2); x.stroke();
+    [[2, 1], [1048, -1]].forEach(([px, s]) => {
+      x.strokeRect(Math.min(px, px + s * 165), 340 - 201.5, 165, 403);
+      x.strokeRect(Math.min(px, px + s * 55), 340 - 91.5, 55, 183);
+      x.beginPath(); x.arc(px + s * 110, 340, 3, 0, Math.PI * 2); x.fillStyle = '#f4f7f2'; x.fill();
+    });
+    const t = new T.CanvasTexture(c); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+  }
+  const matCampo = new T.MeshLambertMaterial({ map: texturaCampo() });
+  function porteria(grupo, x, z, giro) {
+    const g = new T.Group(), b = new T.MeshLambertMaterial({ color: 0xffffff });
+    [[-3.66, 1.22, 0, 0.12, 2.44, 0.12], [3.66, 1.22, 0, 0.12, 2.44, 0.12], [0, 2.44, 0, 7.44, 0.12, 0.12]].forEach(p => {
+      const m = new T.Mesh(new T.BoxGeometry(p[3], p[4], p[5]), b); m.position.set(p[0], p[1], p[2]); g.add(m);
+    });
+    const r = new T.Mesh(new T.PlaneGeometry(7.3, 2.4), mat.red); r.position.set(0, 1.2, -1.6); g.add(r);
+    g.position.set(x, 0, z); g.rotation.y = giro; grupo.add(g);
+  }
+  function campo(grupo, c, cruzado) {
+    const [u0, u1, v0, v1] = c, cx = (u0 + u1) / 2, cz = -(v0 + v1) / 2;
+    plano(grupo, u0 - 3, u1 + 3, v0 - 3, v1 + 3, mat.borde, 0.12);
+    const m = new T.Mesh(new T.PlaneGeometry(105, 68), matCampo);
+    m.rotation.x = -Math.PI / 2; if (cruzado) m.rotation.z = Math.PI / 2;
+    m.position.set(cx, 0.16, cz); m.receiveShadow = true; grupo.add(m);
+    if (cruzado) {
+      porteria(grupo, cx, -v0, Math.PI); porteria(grupo, cx, -v1, 0);
+      [-v0 + 4, -v1 - 4].forEach(z => { const r = new T.Mesh(new T.PlaneGeometry(74, 6), mat.red); r.position.set(cx, 3, z); grupo.add(r); });
+    } else {
+      porteria(grupo, u0, cz, -Math.PI / 2); porteria(grupo, u1, cz, Math.PI / 2);
+      [u0 - 4, u1 + 4].forEach(x => { const r = new T.Mesh(new T.PlaneGeometry(74, 6), mat.red); r.rotation.y = Math.PI / 2; r.position.set(x, 3, cz); grupo.add(r); });
+    }
+  }
+  campo(fase1, D.campo1, false);
+  campo(fase2, D.campo2, true);
+
+  // ---- módulos prefabricados ----
+  function modulo(grupo, u0, u1, v0, v1) {
+    caja(grupo, u0, u1, v0, v1, 3.1, mat.crema, 0.25);
+    caja(grupo, u0 - 0.4, u1 + 0.4, v0 - 0.4, v1 + 0.4, 0.22, mat.tejado, 3.35);
+    caja(grupo, u0, u1, v0, v1, 0.25, mat.negro, 0);
+    const n = Math.max(2, Math.round((v1 - v0) / 3));
+    for (let i = 0; i < n; i++) {                       // ventanas a los dos lados largos
+      const v = v0 + (i + 0.5) * (v1 - v0) / n;
+      [u1 + 0.02, u0 - 0.02].forEach(u => {
+        const w = new T.Mesh(new T.PlaneGeometry(1.7, 1.25), mat.vidrio);
+        w.rotation.y = u > u0 ? Math.PI / 2 : -Math.PI / 2; w.position.set(u, 2, -v); grupo.add(w);
+      });
+    }
+  }
+  D.modulos.forEach(m => modulo(fase1, m[1], m[2], m[3], m[4]));
+  D.modulos2.forEach(m => modulo(fase2, m[1], m[2], m[3], m[4]));
+  // pérgola de entrada y banda dorada de marca en las oficinas
+  (function () {
+    const o = D.modulos[0];
+    caja(fase1, o[1] - 0.05, o[2] + 0.05, o[4] - 0.3, o[4] + 0.06, 0.7, mat.oro, 2.6);
+    caja(fase1, o[1] + 2, o[2] - 2, o[4], o[4] + 4, 0.14, mat.tejado, 3.0);
+    [[o[1] + 2.2, o[4] + 3.8], [o[2] - 2.2, o[4] + 3.8]].forEach(p => caja(fase1, p[0] - 0.08, p[0] + 0.08, p[1] - 0.08, p[1] + 0.08, 3, mat.negro, 0));
+  })();
+
+  // ---- grada móvil ----
+  function grada(grupo, g, haciaNorte, cruzada) {
+    const [u0, u1, v0, v1] = g, filas = 5;
+    for (let i = 0; i < filas; i++) {
+      const f = i / filas, f2 = (i + 1) / filas;
+      if (cruzada) caja(grupo, u1 - (u1 - u0) * f2, u1 - (u1 - u0) * f, v0, v1, 0.45 + i * 0.42, i % 2 ? mat.oro : mat.negro, 0.15);
+      else {
+        const a = haciaNorte ? v1 - (v1 - v0) * f2 : v0 + (v1 - v0) * f, b = haciaNorte ? v1 - (v1 - v0) * f : v0 + (v1 - v0) * f2;
+        caja(grupo, u0, u1, a, b, 0.45 + i * 0.42, i % 2 ? mat.oro : mat.negro, 0.15);
+      }
+    }
+  }
+  grada(fase1, D.grada1, true, false);
+  grada(fase2, D.grada2, false, true);
+
+  // ---- torres de luz móviles ----
+  function torre(grupo, u, v) {
+    caja(grupo, u - 1.3, u + 1.3, v - 0.8, v + 0.8, 1, mat.negro, 0.15);
+    const p = sombra(new T.Mesh(new T.CylinderGeometry(0.14, 0.2, 15, 8), mat.acero)); p.position.set(u, 8.4, -v); grupo.add(p);
+    const c = new T.Mesh(new T.BoxGeometry(3, 0.9, 0.5), mat.negro); c.position.set(u, 16, -v); grupo.add(c);
+    const f = new T.Mesh(new T.BoxGeometry(2.7, 0.7, 0.1), mat.foco); f.position.set(u, 16, -v); f.scale.z = 6; grupo.add(f);
+  }
+  D.torres1.forEach(t => torre(fase1, t[0], t[1]));
+  D.torres2.forEach(t => torre(fase2, t[0], t[1]));
+
+  // ---- aparcamiento con la flota ----
+  function vehiculo(grupo, u, v, giro, color, furgo) {
+    const g = new T.Group(), largo = furgo ? 5.4 : 4.4, alto = furgo ? 2 : 1.05;
+    const cuerpo = sombra(new T.Mesh(new T.BoxGeometry(1.9, alto, largo), M(color))); cuerpo.position.y = 0.35 + alto / 2; g.add(cuerpo);
+    if (!furgo) { const cab = new T.Mesh(new T.BoxGeometry(1.7, 0.6, 2.2), mat.vidrio); cab.position.set(0, 1.7, -0.2); g.add(cab); }
+    else { const b = new T.Mesh(new T.BoxGeometry(1.93, 0.22, largo + 0.02), mat.oro); b.position.y = 1.25; g.add(b);
+           const l = new T.Mesh(new T.BoxGeometry(1.7, 0.7, 0.05), mat.vidrio); l.position.set(0, 1.85, largo / 2 + 0.01); g.add(l); }
+    g.position.set(u, 0.12, -v); g.rotation.y = giro; grupo.add(g);
+  }
+  (function () {
+    const [u0, u1, v0, v1] = D.aparcamiento;
+    plano(fase1, u0, u1, v0, v1, mat.grava, 0.1);
+    const colores = [0xe8e8e4, 0x1c1c1c, 0x7c8388, 0xf5f5f2, 0x2c3b4a, 0x9a2f25, 0xd9d9d4];
+    for (let i = 0; i < 9; i++) vehiculo(fase1, u0 + 3 + i * 3.1, v1 - 3.4, 0, colores[i % 7], false);
+    for (let i = 0; i < 4; i++) vehiculo(fase1, u0 + 3.5 + i * 3.4, v0 + 3.6, Math.PI, 0x161614, true);
+    for (let i = 0; i < 5; i++) vehiculo(fase1, u0 + 18 + i * 3.1, v0 + 3.2, Math.PI, colores[(i + 3) % 7], false);
+  })();
+
+  // ---- agua: depósito, bombeo y punto de entrega ----
+  (function () {
+    const [u, v, r] = D.deposito;
+    const d = sombra(new T.Mesh(new T.CylinderGeometry(r, r, 3, 40), mat.acero)); d.position.set(u, 1.6, -v); fase1.add(d);
+    const a = new T.Mesh(new T.CircleGeometry(r - 0.25, 40), mat.agua); a.rotation.x = -Math.PI / 2; a.position.set(u, 3.02, -v); fase1.add(a);
+    caja(fase1, u + r + 1, u + r + 4, v - 1.5, v + 1.5, 2.4, mat.crema, 0.1);
+    caja(fase1, D.pear[0] - 1.6, D.pear[0] + 1.6, D.pear[1] - 1.2, D.pear[1] + 1.2, 2.5, M(0xd87b3a), 0.1);
+    const tubo = new T.BufferGeometry().setFromPoints([[D.pear[0], D.pear[1]], [40, 32], [u, v]].map(p => new T.Vector3(p[0], 0.3, -p[1])));
+    const linea = new T.Line(tubo, new T.LineDashedMaterial({ color: 0x3aa7c9, dashSize: 3, gapSize: 2 })); linea.computeLineDistances(); fase1.add(linea);
+  })();
+
+  // ---- línea de alta tensión y franja libre ----
+  (function () {
+    poligono(escena, D.franja, mat.franja, 0.22);
+    contorno(escena, D.franja, 0xff6b5e);
+    const alto = 26, puntas = [];
+    D.linea.forEach(p => {
+      const g = new T.Group(), m = new T.LineBasicMaterial({ color: 0x4d4d4d });
+      const pts = [];
+      [[-3, -3], [3, -3], [3, 3], [-3, 3]].forEach(b => { pts.push(new T.Vector3(b[0], 0, b[1]), new T.Vector3(b[0] * 0.2, alto, b[1] * 0.2)); });
+      for (let h = 4; h < alto; h += 4.5) { const k = 1 - 0.8 * h / alto, s = 3 * k;
+        [[-s, -s, s, -s], [s, -s, s, s], [s, s, -s, s], [-s, s, -s, -s], [-s, -s, s, s]].forEach(e => pts.push(new T.Vector3(e[0], h, e[1]), new T.Vector3(e[2], h + (e === 4 ? 4 : 0), e[3]))); }
+      [alto - 2, alto - 6].forEach(h => pts.push(new T.Vector3(-7, h, 0), new T.Vector3(7, h, 0)));
+      g.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(pts), m));
+      const d = new T.Vector3(D.linea[2][0] - D.linea[0][0], 0, -(D.linea[2][1] - D.linea[0][1]));
+      g.rotation.y = Math.atan2(d.x, d.z); g.position.set(p[0], 0, -p[1]); escena.add(g);
+      puntas.push(g);
+    });
+    [-7, 7, -5.5, 5.5].forEach((lado, i) => {
+      for (let k = 0; k < D.linea.length - 1; k++) {
+        const h = alto - (i < 2 ? 2 : 6), a = D.linea[k], b = D.linea[k + 1], n = new T.Vector3(-(b[1] - a[1]), 0, -(b[0] - a[0])).normalize().multiplyScalar(lado);
+        const A = new T.Vector3(a[0], h, -a[1]).add(n), B = new T.Vector3(b[0], h, -b[1]).add(n), Mi = A.clone().add(B).multiplyScalar(0.5); Mi.y -= 5;
+        const curva = new T.QuadraticBezierCurve3(A, Mi, B);
+        escena.add(new T.Line(new T.BufferGeometry().setFromPoints(curva.getPoints(24)), new T.LineBasicMaterial({ color: 0x3a3a3a })));
+      }
+    });
+  })();
+
+  // ---- vallado, arbolado y olivar ----
+  function valla(grupo, puntos) {
+    for (let i = 0; i < puntos.length; i++) {
+      const a = puntos[i], b = puntos[(i + 1) % puntos.length], dx = b[0] - a[0], dz = -(b[1] - a[1]), l = Math.hypot(dx, dz);
+      const m = new T.Mesh(new T.PlaneGeometry(l, 2), mat.valla); m.position.set((a[0] + b[0]) / 2, 1.1, -(a[1] + b[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); grupo.add(m);
+    }
+  }
+  valla(fase1, D.norte); valla(fase2, D.sur);
+  function arbol(grupo, u, v, tam, material) {
+    const t = new T.Mesh(new T.CylinderGeometry(0.18, 0.25, tam * 0.9, 6), mat.tronco); t.position.set(u, tam * 0.45, -v); grupo.add(t);
+    const c = sombra(new T.Mesh(new T.SphereGeometry(tam * 0.62, 8, 6), material)); c.position.set(u, tam * 1.05, -v); c.scale.y = 0.8; grupo.add(c);
+  }
+  (function () {
+    const libre = (u, v) => { const f = D.franja; return !dentro([u, v], f); };
+    for (let u = 100; u < 205; u += 8.5) for (let v = -94; v < -6; v += 8.5)            // olivar de la parcela sur (solo fase 1)
+      if (dentro([u, v], D.sur) && libre(u, v)) arbol(soloFase1, u + (v % 3), v, 2.6, mat.olivo);
+    for (let u = 8; u < 96; u += 9) for (let v = -92; v < 16; v += 9)                   // arbolado de la zona oeste
+      if ((dentro([u, v], D.sur) || dentro([u, v], D.norte)) && libre(u, v) && !(u > 40 && v > 4)) arbol(escena, u, v, 2.8, mat.olivo);
+    for (let u = 100; u < 204; u += 7) arbol(fase1, u, 90.6, 4.2, mat.arbol);            // pantalla verde al norte del campo 1
+  })();
+
+  // ---- rótulos ----
+  function rotulo(grupo, texto, u, v, y, ancho) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 112; const x = c.getContext('2d');
+    x.fillStyle = 'rgba(13,13,13,.86)'; x.fillRect(0, 0, 512, 112); x.fillStyle = '#c39a52'; x.fillRect(0, 104, 512, 8);
+    x.fillStyle = '#edeee6'; x.font = '600 44px Archivo, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(texto, 256, 52);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true, sizeAttenuation: false }));
+    const k = (ancho || 26) / 26 * 0.13; s.scale.set(k, k * 112 / 512, 1); s.position.set(u, y, -v); s.renderOrder = 5; grupo.add(s); return s;
+  }
+  rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Sede Magno', 88, 78, 10); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
+  rotulo(fase1, 'Depósito de riego', 72, 22, 9, 30); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
+  rotulo(fase2, 'Campo 2', 172, -45, 9); rotulo(soloFase1, 'Fase 2 · parcela sur', 165, -50, 12, 34); rotulo(escena, 'Marbella Football Center', 262, 20, 16, 42);
+
+  // ---- cámara: órbita con el dedo o el ratón, y recorrido guiado ----
+  const PARADAS = [
+    { n: 'Vista general', p: [-30, 120, 215], t: [112, 0, -6], d: 'Dos parcelas, 39.571 m². La franja roja es la línea de alta tensión: queda libre.' },
+    { n: 'Acceso y flota', p: [22, 11, -112], t: [62, 1, -72], d: 'Entrada por el camino norte. Furgonetas para recoger clientes y coches de alquiler.' },
+    { n: 'Sede Magno', p: [64, 6.5, -34], t: [89, 2.5, -66], d: 'Oficinas, vestuarios, gimnasio y recuperación en módulos desmontables.' },
+    { n: 'Campo 1', p: [103, 6, -4], t: [160, 0, -58], d: 'Césped natural, 105 × 68 m, divisible en dos de fútbol 7. Cuatro torres de luz móviles.' },
+    { n: 'Grada', p: [150, 5, -52], t: [151, 2, -15], d: 'Grada móvil de 250 plazas en la banda sur.' },
+    { n: 'Riego', p: [46, 9, 4], t: [72, 2, -22], d: 'Agua regenerada: toma en el camino oeste, depósito desmontable y bombeo.' },
+    { n: 'Línea eléctrica', p: [-14, 46, 96], t: [70, 8, 30], d: 'Bajo la línea no hay campos ni módulos. La anchura de la franja la fija la compañía.' },
+    { n: 'Fase 2', p: [286, 96, 136], t: [158, 0, 14], d: 'Segundo campo en la parcela sur, con sus vestuarios y una segunda grada.', fase: 2 },
+  ];
+  const objetivo = new T.Vector3(), esf = new T.Spherical();
+  let animacion = null, auto = true, parada = 0, espera = 0, visible = true;
+  function colocar() { camara.position.setFromSpherical(esf).add(objetivo); camara.lookAt(objetivo); }
+  function irA(i, inmediato) {
+    parada = (i + PARADAS.length) % PARADAS.length;
+    const s = PARADAS[parada]; ponerFase(s.fase || (parada === 0 ? faseActual : 1));
+    const p1 = new T.Vector3(...s.p), t1 = new T.Vector3(...s.t);
+    if (inmediato) { objetivo.copy(t1); esf.setFromVector3(p1.sub(t1)); colocar(); animacion = null; }
+    else animacion = { p0: camara.position.clone(), t0: objetivo.clone(), p1, t1, k: 0 };
+    espera = 0; pintarUI(); pintar();
+  }
+  let faseActual = 1;
+  function ponerFase(f) {
+    faseActual = f; fase2.visible = f === 2; soloFase1.visible = f === 1;
+    document.querySelectorAll('[data-fase]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.fase === f)));
+  }
+  function pintarUI() {
+    document.querySelectorAll('[data-parada]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.parada === parada)));
+    const s = PARADAS[parada]; document.getElementById('pie-parada').textContent = s.n; document.getElementById('pie-texto').textContent = s.d;
+    document.getElementById('auto').textContent = auto ? 'Pausar recorrido' : 'Reanudar recorrido';
+  }
+  const barra = document.getElementById('paradas');
+  PARADAS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.n; b.dataset.parada = i; b.addEventListener('click', () => { auto = false; irA(i); }); barra.appendChild(b); });
+  document.querySelectorAll('[data-fase]').forEach(b => b.addEventListener('click', () => { auto = false; ponerFase(+b.dataset.fase); pintarUI(); pintar(); }));
+  document.getElementById('auto').addEventListener('click', () => { auto = !auto; espera = 0; pintarUI(); bucle(); });
+
+  const dedos = new Map(); let pellizco = 0;
+  lienzo.addEventListener('pointerdown', e => { dedos.set(e.pointerId, [e.clientX, e.clientY]); lienzo.setPointerCapture(e.pointerId); auto = false; animacion = null; pintarUI(); });
+  lienzo.addEventListener('pointermove', e => {
+    if (!dedos.has(e.pointerId)) return;
+    const a = dedos.get(e.pointerId), dx = e.clientX - a[0], dy = e.clientY - a[1]; dedos.set(e.pointerId, [e.clientX, e.clientY]);
+    if (dedos.size === 1) { esf.theta -= dx * 0.005; esf.phi = Math.min(1.5, Math.max(0.12, esf.phi - dy * 0.005)); }
+    else { const p = [...dedos.values()], d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); if (pellizco) esf.radius = Math.min(700, Math.max(18, esf.radius * pellizco / d)); pellizco = d; }
+    colocar(); pintar();
+  });
+  const soltar = e => { dedos.delete(e.pointerId); pellizco = 0; };
+  lienzo.addEventListener('pointerup', soltar); lienzo.addEventListener('pointercancel', soltar);
+  lienzo.addEventListener('wheel', e => { if (!e.ctrlKey && !e.shiftKey) return; e.preventDefault(); esf.radius = Math.min(700, Math.max(18, esf.radius * (1 + e.deltaY * 0.0012))); colocar(); pintar(); }, { passive: false });
+  document.getElementById('acercar').addEventListener('click', () => { auto = false; esf.radius = Math.max(18, esf.radius * 0.8); colocar(); pintarUI(); pintar(); });
+  document.getElementById('alejar').addEventListener('click', () => { auto = false; esf.radius = Math.min(700, esf.radius * 1.25); colocar(); pintarUI(); pintar(); });
+
+  function medir() {
+    const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camara.aspect = w / h; camara.fov = w < h ? 58 : 42; camara.updateProjectionMatrix(); pintar();
+  }
+  function pintar() { renderer.render(escena, camara); }
+  let ultimo = 0, corriendo = false;
+  const quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function bucle(t) {
+    if (!visible || (!auto && !animacion)) { corriendo = false; return; }
+    corriendo = true; requestAnimationFrame(bucle);
+    const dt = Math.min(0.05, ((t || 0) - ultimo) / 1000 || 0.016); ultimo = t || 0;
+    if (animacion) {
+      const a = animacion; a.k = Math.min(1, a.k + dt / 3.2); const e = a.k < 0.5 ? 2 * a.k * a.k : 1 - Math.pow(-2 * a.k + 2, 2) / 2;
+      objetivo.lerpVectors(a.t0, a.t1, e); const p = new T.Vector3().lerpVectors(a.p0, a.p1, e); p.y += Math.sin(Math.PI * e) * 14;
+      esf.setFromVector3(p.sub(objetivo)); colocar(); if (a.k >= 1) animacion = null;
+    } else if (auto) { esf.theta += dt * 0.035; colocar(); espera += dt; if (espera > 5.5) irA(parada + 1); }
+    pintar();
+  }
+  const arrancar = () => { if (!corriendo && visible && (auto || animacion)) { ultimo = performance.now(); requestAnimationFrame(bucle); } };
+  const ir0 = irA; irA = function (i, inm) { ir0(i, inm); arrancar(); };
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; arrancar(); }, { threshold: 0.05 }).observe(lienzo);
+  window.addEventListener('resize', medir);
+  if (quieto) auto = false;
+  ponerFase(1); medir(); irA(0, true); pintarUI(); arrancar();
+  window.__escena = { irA, ponerFase, pintar, pausa: () => { auto = false; } };
+})();

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magno Football Center</title>
+<meta name="claude:search" content="Presentación a inversores de Magno Football Center, un centro de entrenamiento de fútbol con césped natural en San Pedro Alcántara, Marbella. Incluye un recorrido 3D del recinto con cámara guiada, el plano de implantación sobre foto aérea, la inversión por partidas, el mantenimiento anual, el calendario de caja y la propuesta por tramos. Página oscura con acentos dorados. Dossier de inversión, pitch, plan de proyecto.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,800;1,700;1,800&family=Space+Grotesk:wght@400;500;600&display=swap">
+<style>
+/* Un solo mundo visual, el de la marca Magno: negro, crema y dorado. Recorrido 3D arriba; debajo, capítulos numerados con una tabla o un plano cada uno. */
+:root{
+  --tinta:#0d0d0d; --panel:#171714; --panel-2:#1f1f1b; --linea:#2e2e28; --crema:#edeee6; --apagado:#a4a59a;
+  --oro:#c39a52; --oro-claro:#dcc089; --verde:#3f8a56; --aviso:#e0a84e; --rojo:#e07a6b;
+  --titular:"Archivo","Arial Narrow",Arial,sans-serif; --texto:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--tinta);color:var(--crema);font-family:var(--texto);font-size:16px;line-height:1.55}
+h1,h2,h3{font-family:var(--titular);margin:0;text-wrap:balance;line-height:1.05}
+h1{font-size:clamp(34px,7vw,84px);font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3.6vw,40px);font-weight:800;font-style:italic;text-transform:uppercase}
+h3{font-size:19px;font-weight:700}
+p{margin:0;max-width:68ch}
+a{color:var(--oro-claro)}
+.caja{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ceja{font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--oro);font-weight:600}
+.entrada{font-size:18px;color:#cfd0c6}
+.nota{font-size:13.5px;color:var(--apagado)}
+.num{font-variant-numeric:tabular-nums}
+header.portada{padding-block:22px 18px;display:flex;flex-direction:column;gap:14px}
+.marca{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.marca img{height:54px;width:auto}
+/* recorrido 3D */
+#recorrido{position:relative;background:#c9dbe6;border-block:1px solid var(--linea)}
+#escena{display:block;width:100%;height:min(74vh,680px);min-height:380px;touch-action:none;cursor:grab}
+#recorrido .alt{display:none;width:100%;height:auto}
+#recorrido.sin3d #escena,#recorrido.sin3d .mandos{display:none}
+#recorrido.sin3d .alt{display:block}
+.pie3d{position:absolute;left:0;right:0;bottom:0;padding:14px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(13,13,13,0),rgba(13,13,13,.86) 40%);display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.pie3d>*{pointer-events:auto}
+.pie3d strong{font-family:var(--titular);font-size:20px;font-style:italic;text-transform:uppercase}
+.pie3d span{font-size:14.5px;color:#dedfd6;max-width:70ch}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:13.5px;color:var(--crema);background:rgba(23,23,20,.82);border:1px solid #4a4a42;padding:7px 12px;border-radius:999px;cursor:pointer}
+button:hover{border-color:var(--oro)}
+button[aria-pressed="true"]{background:var(--oro);border-color:var(--oro);color:#0d0d0d;font-weight:600}
+button:focus-visible,a:focus-visible{outline:2px solid var(--oro-claro);outline-offset:2px}
+.mandos{position:absolute;top:12px;right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+nav.indice{display:flex;gap:8px;flex-wrap:wrap;padding-block:18px}
+nav.indice a{font-size:13.5px;text-decoration:none;color:var(--crema);border:1px solid var(--linea);padding:5px 11px;border-radius:999px}
+nav.indice a:hover{border-color:var(--oro)}
+main{display:flex;flex-direction:column;gap:64px;padding-block:28px 72px}
+section{display:flex;flex-direction:column;gap:18px}
+.claves{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.clave{border-top:3px solid var(--oro);padding-top:10px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.clave b{font-family:var(--titular);font-size:clamp(26px,3.4vw,38px);font-style:italic;font-weight:800;color:var(--oro)}
+.clave span{font-size:14.5px;color:#cfd0c6}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.rejilla>*{min-width:0}
+.tarjeta{background:var(--panel);border:1px solid var(--linea);padding:18px;display:flex;flex-direction:column;gap:8px}
+.tarjeta p{font-size:15px;color:#cfd0c6}
+.etq{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--oro);font-weight:600}
+.cifra{font-family:var(--titular);font-size:30px;font-weight:800;font-style:italic;color:var(--oro)}
+.aviso{background:#1f1b12;border-left:5px solid var(--oro);padding:14px 18px;font-size:15.5px}
+.tabla{overflow-x:auto;background:var(--panel);border:1px solid var(--linea)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--linea);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--oro);font-weight:600;background:var(--panel-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.d,th.d{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{font-weight:600;background:var(--panel-2);color:var(--oro-claro)}
+td small{display:block;color:var(--apagado);font-size:12.5px;line-height:1.35}
+.plano-marco{background:var(--panel);border:1px solid var(--linea);overflow-x:auto}
+svg.plano{display:block;width:100%;min-width:520px;height:auto}
+.plano .pc{fill:none;stroke:#ffe14d;stroke-width:2}.plano .pt{fill:#2f9e5f;fill-opacity:.9;stroke:#fff;stroke-width:1.4}.plano .ln{fill:none;stroke:#fff;stroke-width:1}
+.plano .md{fill:#f4f1e6;stroke:#1b1b1b}.plano .gr{fill:#c39a52;stroke:#0d0d0d}.plano .tw{fill:#ffd21f;stroke:#1b1b1b}
+.plano .pk{fill:#b9b3a4;fill-opacity:.88;stroke:#1b1b1b;stroke-dasharray:3 2}.plano .wt{fill:#3aa7c9;stroke:#fff}.plano .pe{fill:#e8742a;stroke:#fff}
+.plano .pp{fill:none;stroke:#3aa7c9;stroke-width:2;stroke-dasharray:4 3}.plano .co{fill:#c8402f;fill-opacity:.3;stroke:#ff6b5e;stroke-dasharray:5 4}.plano .hv{stroke:#ff3b2f;stroke-width:2}.plano .py{fill:#fff;stroke:#b3372f;stroke-width:2}
+.plano text{font-family:var(--texto)}.plano text.lw{fill:#fff;font-weight:600;paint-order:stroke;stroke:#0d1a12;stroke-width:3px}.plano text.lb{fill:#1b1b1b;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:2.5px}
+.leyenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px;font-size:13.5px;color:#cfd0c6}
+.leyenda i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px}
+.barra{display:flex;height:30px;border:1px solid var(--linea)}
+.barra i{display:block;height:100%}
+ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;max-width:74ch}
+li{color:#dedfd6}
+.fases{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.fase{background:var(--panel);border-top:4px solid var(--oro);padding:16px;display:flex;flex-direction:column;gap:6px}
+.fase b{font-family:var(--titular);font-size:18px}
+.fase span{font-size:14px;color:#cfd0c6}
+.fuentes li{font-size:14px}
+footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;color:var(--apagado)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="portada caja">
+  <div class="marca"><img src="logo.png" alt="Magno Marbella"><span class="ceja">Dossier de inversión · 28 de diciembre de 2026</span></div>
+  <h1>Magno Football Center</h1>
+  <p class="entrada">Todo Magno Marbella en un recinto propio: campos de césped natural, oficinas, flota y servicios para futbolistas y clubes, junto a Marbella Football Center.</p>
+</header>
+
+<div id="recorrido">
+  <canvas id="escena" aria-label="Recorrido 3D del recinto. Arrastra para girar."></canvas>
+  <img class="alt" src="aerea.jpg" alt="Foto aérea de las dos parcelas del proyecto">
+  <div class="mandos">
+    <button type="button" data-fase="1" aria-pressed="true">Fase 1</button>
+    <button type="button" data-fase="2" aria-pressed="false">Fase 2</button>
+    <button type="button" id="acercar" aria-label="Acercar">+</button>
+    <button type="button" id="alejar" aria-label="Alejar">−</button>
+  </div>
+  <div class="pie3d">
+    <div><strong id="pie-parada">Vista general</strong></div>
+    <span id="pie-texto">Dos parcelas, 39.571 m².</span>
+    <div class="fila" id="paradas" role="group" aria-label="Paradas del recorrido"></div>
+    <div class="fila"><button type="button" id="auto">Pausar recorrido</button><span class="nota">Arrastra para girar. Pellizca, o usa + y −, para acercar.</span></div>
+  </div>
+</div>
+
+<div class="caja">
+<nav class="indice" aria-label="Capítulos">
+  <a href="#claves">Cifras clave</a><a href="#magno">Magno Marbella</a><a href="#recinto">El recinto</a><a href="#terreno">Terreno</a><a href="#agua">Agua</a><a href="#inversion">Inversión</a><a href="#mantenimiento">Mantenimiento</a><a href="#caja">Caja e IVA</a><a href="#viabilidad">Viabilidad</a><a href="#calendario">Calendario</a><a href="#riesgos">Riesgos</a><a href="#propuesta">Propuesta</a><a href="#fuentes">Fuentes</a>
+</nav>
+<main>
+
+<section id="claves">
+  <div class="claves">
+    <div class="clave"><b class="num">39.571 m²</b><span>de suelo en propiedad, en dos parcelas</span></div>
+    <div class="clave"><b class="num" id="k-total">6,83 M€</b><span>inversión de la fase 1: suelo, un campo y la sede</span></div>
+    <div class="clave"><b class="num" id="k-suelo">62 %</b><span>de esa inversión es suelo, que queda como activo</span></div>
+    <div class="clave"><b class="num" id="k-anual">247.000 €</b><span>cuesta al año mantener el recinto abierto</span></div>
+  </div>
+  <p class="nota">Importes sin IVA. Los costes de obra son estimaciones apoyadas en licitaciones y precios publicados; ninguno es todavía un presupuesto de contratista.</p>
+</section>
+
+<section id="magno">
+  <span class="ceja">01 · Quiénes somos</span>
+  <h2>Magno Marbella: concierge privado para el deporte de élite</h2>
+  <p class="entrada">Desde 2014 Magno prepara en Marbella la temporada de futbolistas profesionales y organiza todo lo que necesitan fuera del campo. Más de 70 profesionales pasan cada verano por sus manos, y hoy entrenan en centros de terceros.</p>
+  <div class="rejilla">
+    <div class="tarjeta"><span class="etq">01</span><h3>Entrenamiento con método</h3><p>Sesiones privadas, campo, gimnasio y fisioterapia. Pretemporadas de clubes.</p></div>
+    <div class="tarjeta"><span class="etq">02</span><h3>Llegada y movilidad</h3><p>Avión privado, furgonetas con chófer y coches de alquiler de alta gama.</p></div>
+    <div class="tarjeta"><span class="etq">03</span><h3>Estancia</h3><p>Villas, hoteles discretos y chef privado.</p></div>
+    <div class="tarjeta"><span class="etq">04</span><h3>Vida y patrimonio</h3><p>Reservas, barcos y compraventa y alquiler de propiedades.</p></div>
+  </div>
+  <p class="aviso">Han preparado su temporada con Magno, según su web: Noni Madueke, Kenan Yildiz, Dean Huijsen, Felix Nmecha, Samuel Chukwueze, Marcus Rashford y Anthony Joshua, entre otros.</p>
+  <h3>Qué reúne el recinto</h3>
+  <ul>
+    <li><strong>Campos propios</strong> de césped natural, de uso exclusivo y a puerta cerrada.</li>
+    <li><strong>Oficinas</strong> del concierge, de venta y alquiler de villas y coches, y del equipo de marketing para jugadores y clubes.</li>
+    <li><strong>Flota</strong> en el propio recinto: furgonetas para recoger clientes y coches de alquiler.</li>
+    <li><strong>Vestuarios, gimnasio y recuperación</strong> junto al campo.</li>
+  </ul>
+</section>
+
+<section id="recinto">
+  <span class="ceja">02 · El recinto</span>
+  <h2>Plano de implantación</h2>
+  <p class="entrada">Una línea de alta tensión cruza la mitad oeste de la finca. Los campos, los módulos y las torres de luz van en la mitad este, fuera de su franja.</p>
+  <div class="fila" role="group" aria-label="Fase del plano"><button type="button" id="pl1" aria-pressed="true">Fase 1 · un campo</button><button type="button" id="pl2" aria-pressed="false">Fase 2 · dos campos</button></div>
+  <div class="plano-marco" id="plano"><img src="aerea.jpg" alt="Foto aérea de la finca" style="width:100%;display:block"></div>
+  <div class="leyenda">
+    <span><i style="background:#2f9e5f"></i>Campo de césped natural, 105 × 68 m</span>
+    <span><i style="background:#f4f1e6"></i>Módulos: oficinas, vestuarios, gimnasio, recuperación</span>
+    <span><i style="background:#c39a52"></i>Grada desmontable, 250 plazas</span>
+    <span><i style="background:#ffd21f;border-radius:50%"></i>Torre de luz móvil</span>
+    <span><i style="background:#b9b3a4"></i>Aparcamiento y flota</span>
+    <span><i style="background:#3aa7c9"></i>Depósito de riego y conducción</span>
+    <span><i style="background:#e8742a"></i>Punto de entrega de agua regenerada</span>
+    <span><i style="background:#c8402f"></i>Franja de la línea de alta tensión</span>
+  </div>
+  <p class="nota">Escala aproximada, deducida de la superficie de las parcelas. El trazado de la línea está tomado de la foto aérea y la franja dibujada mide 30 m: la anchura real la fija la compañía titular. La posición del punto de entrega es orientativa.</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Elemento</th><th>Solución desmontable</th><th>Fase 1</th><th>Fase 2</th></tr></thead>
+    <tbody>
+      <tr><td>Oficinas de Magno, vestuarios, gimnasio y recuperación</td><td>Módulos prefabricados sobre apoyos, sin cimentación</td><td>606 m²</td><td>336 m² más</td></tr>
+      <tr><td>Grada</td><td>Graderío desmontable de estructura metálica</td><td>250 plazas</td><td>500 plazas</td></tr>
+      <tr><td>Iluminación</td><td>Torres móviles con mástil telescópico y LED</td><td>4 torres</td><td>8 torres</td></tr>
+      <tr><td>Aparcamiento y viales</td><td>Zahorra compactada, sin asfalto</td><td>2.000 m²</td><td>El mismo</td></tr>
+      <tr><td>Riego</td><td>Depósito modular y bombeo en caseta prefabricada</td><td>Dimensionado para dos campos</td><td>Ampliación de red</td></tr>
+      <tr><td>Lo único fijo</td><td>Campos (tierras, drenaje, riego) y toma de agua</td><td>1 campo</td><td>2 campos</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="terreno">
+  <span class="ceja">03 · Terreno</span>
+  <h2>Compra de las dos parcelas a 100 €/m²</h2>
+  <p class="entrada">Finca El Potril, San Pedro Alcántara, junto a Marbella Football Center y a la segunda fase del polígono industrial. Suelo rústico, con el uso deportivo admitido previa autorización.</p>
+  <div class="tabla"><table id="t-suelo"><thead><tr><th>Concepto</th><th class="d">Importe</th></tr></thead><tbody></tbody></table></div>
+  <div class="rejilla">
+    <div class="tarjeta"><span class="etq">Cómo comprar</span><h3>Con la compra condicionada a los permisos</h3><p>Opción de compra de 12 a 18 meses, con una prima a cuenta del precio, y escritura cuando haya autorización urbanística y agua. Protege los 4,26 M€ si el permiso no llega.</p></div>
+    <div class="tarjeta"><span class="etq">Si el proyecto no sale</span><h3>El suelo conserva valor</h3><p>Como rústico sin expectativa, las referencias van de 30 a 55 €/m²: entre 1,2 y 2,2 M€. La diferencia con el precio pagado es lo que se arriesga en suelo.</p></div>
+    <div class="tarjeta"><span class="etq">Segundo proyecto</span><h3>Naves industriales</h3><p>La finca linda con la segunda fase del polígono, que los propietarios urbanizan por 2,87 M€. Si la finca entrara en una ampliación, su valor superaría el precio de compra. Hoy no está confirmado que esté dentro.</p></div>
+  </div>
+  <p class="nota">100 €/m² es precio de expectativa, no de suelo rústico. Los valores de referencia proceden de precios de oferta y hay que sustituirlos por una tasación independiente.</p>
+</section>
+
+<section id="agua">
+  <span class="ceja">04 · Agua</span>
+  <h2>Riego con agua regenerada de ACOSOL</h2>
+  <p class="entrada">El 28 de diciembre de 2026 se presentó una nueva solicitud a ACOSOL con las necesidades reales: 16.759 m³ al año para dos campos y 17.000 m² de césped, desglosadas por meses.</p>
+  <div class="rejilla">
+    <div class="tarjeta"><span class="etq">Situación</span><h3>Informe anterior caducado</h3><p>El informe de 2025 comprometía 116,05 m³ al mes, insuficiente, y tenía un año de validez. La solicitud nueva pide disponibilidad real, condicionado técnico, coste, tarifa, salinidad y plazos.</p></div>
+    <div class="tarjeta"><span class="etq">Obra a cargo del solicitante</span><h3>Punto de entrega</h3><p>Cámara de llaves, arqueta de rotura, caseta con telemando, acometida trifásica de 6 kW, caudalímetro, valvulería y cercado, con cesión notarial a ACOSOL.</p></div>
+    <div class="tarjeta"><span class="etq">Pendiente</span><h3>Concesión de la Junta</h3><p>El uso del agua regenerada necesita concesión de la Junta de Andalucía, con un plazo legal de hasta 12 meses.</p></div>
+  </div>
+</section>
+
+<section id="inversion">
+  <span class="ceja">05 · Inversión</span>
+  <h2>Inversión por partidas</h2>
+  <p class="entrada">La fase 1 compra las dos parcelas y construye un campo y la sede. La fase 2 añade el segundo campo sobre suelo ya comprado.</p>
+  <div class="barra" id="barra" aria-hidden="true"></div>
+  <div class="leyenda" id="barra-ley"></div>
+  <h3>Fase 1</h3>
+  <div class="tabla"><table id="t-f1"><thead><tr><th>Partida</th><th class="d">Importe</th><th>Base de la cifra</th></tr></thead><tbody></tbody></table></div>
+  <h3>Fase 2</h3>
+  <div class="tabla"><table id="t-f2"><thead><tr><th>Partida</th><th class="d">Importe</th><th>Base de la cifra</th></tr></thead><tbody></tbody></table></div>
+  <p class="nota">Contingencia del 12 % sobre obra y equipamiento: la parcela está en ladera y aún no hay topográfico. La prestación compensatoria se calcula al máximo legal del 10 %.</p>
+</section>
+
+<section id="mantenimiento">
+  <span class="ceja">06 · Mantenimiento</span>
+  <h2>Lo que cuesta cada año</h2>
+  <p class="entrada">Coste de tener el recinto abierto y el césped en estado profesional, sin contar el personal comercial y de servicios de Magno.</p>
+  <div class="tabla"><table id="t-mant"><thead><tr><th>Partida</th><th class="d">Al año</th><th>Base de la cifra</th></tr></thead><tbody></tbody></table></div>
+  <h3>Plan de reposición</h3>
+  <div class="tabla"><table id="t-repo"><thead><tr><th>Elemento</th><th class="d">Coste</th><th class="d">Vida útil</th><th class="d">Reserva anual</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="caja">
+  <span class="ceja">07 · Caja e IVA</span>
+  <h2>Calendario de caja de la fase 1</h2>
+  <p class="entrada">El IVA de la obra se paga con cada factura y Hacienda lo devuelve después. Hay que financiarlo mientras tanto: el pico de caja supera a la inversión.</p>
+  <div class="tabla"><table id="t-caja"><thead><tr><th>Concepto</th><th class="d">2027 S1</th><th class="d">2027 S2</th><th class="d">2028 S1</th><th class="d">2028 S2</th><th class="d">2029 S1</th></tr></thead><tbody></tbody></table></div>
+  <p class="nota">La compra del suelo tributa por transmisiones patrimoniales al 7 %, no por IVA, y ese impuesto no se recupera. Con devolución mensual de IVA el desfase se reduce.</p>
+</section>
+
+<section id="viabilidad">
+  <span class="ceja">08 · Viabilidad</span>
+  <h2>Lo que el recinto tiene que generar</h2>
+  <p class="entrada">Este dossier no proyecta ingresos. Fija el umbral: lo que la actividad tiene que dejar cada año para sostener el recinto y para retribuir el capital.</p>
+  <div class="tabla"><table id="t-umbral"><thead><tr><th>Umbral anual</th><th class="d">Importe</th></tr></thead><tbody></tbody></table></div>
+  <p class="aviso">El umbral se mide contra el margen que deje la actividad después de sus costes directos y de su propio personal. La proyección de ingresos la presentan los promotores aparte.</p>
+</section>
+
+<section id="calendario">
+  <span class="ceja">09 · Calendario</span>
+  <h2>De hoy a la apertura</h2>
+  <div class="fases">
+    <div class="fase"><span class="etq">Ene–jun 2027</span><b>Fase previa</b><span>Notas simples, informe urbanístico, topográfico, respuesta de ACOSOL, opción sobre el suelo y proyecto de actuación.</span></div>
+    <div class="fase"><span class="etq">2027</span><b>Permisos</b><span>Autorización de uso deportivo en suelo rústico, concesión de agua y licencia de obras: unos 12 meses.</span></div>
+    <div class="fase"><span class="etq">Inicio de 2028</span><b>Compra del suelo</b><span>Escritura de las dos parcelas con los permisos concedidos.</span></div>
+    <div class="fase"><span class="etq">Ene–sep 2028</span><b>Obra y montaje</b><span>Tierras, toma de agua, siembra entre mayo y julio, módulos, grada y luces.</span></div>
+    <div class="fase"><span class="etq">Otoño de 2028</span><b>Apertura</b><span>Rodaje en otoño y primera temporada de invierno en enero de 2029.</span></div>
+    <div class="fase"><span class="etq">Después</span><b>Fase 2</b><span>Segundo campo cuando el primero se quede sin horas.</span></div>
+  </div>
+  <p class="nota">Plazos estimados. El de permisos depende del Ayuntamiento de Marbella y de la Junta de Andalucía.</p>
+</section>
+
+<section id="riesgos">
+  <span class="ceja">10 · Riesgos</span>
+  <h2>Riesgos y mitigación</h2>
+  <div class="tabla"><table>
+    <thead><tr><th>Riesgo</th><th>Efecto</th><th>Mitigación</th></tr></thead>
+    <tbody>
+      <tr><td>Permiso en suelo rústico</td><td>Sin autorización no hay proyecto</td><td>Compra condicionada; instalaciones desmontables; consulta previa en Urbanismo</td></tr>
+      <tr><td>Agua</td><td>Sin caudal suficiente no hay césped natural</td><td>Solicitud nueva presentada el 28/12/2026; no comprar sin disponibilidad escrita</td></tr>
+      <tr><td>Precio del suelo</td><td>100 €/m² está por encima del valor rústico</td><td>Tasación independiente; el suelo linda con el polígono</td></tr>
+      <tr><td>Línea de alta tensión</td><td>Deja libre la mitad oeste</td><td>Diseño fuera de la franja; conformidad escrita de la compañía</td></tr>
+      <tr><td>Sobrecoste de obra</td><td>Parcela en ladera sin topográfico</td><td>Contingencia del 12 %; topográfico y precio cerrado antes de la obra</td></tr>
+      <tr><td>Salinidad del agua</td><td>Obliga a un campo sobre arena, más caro</td><td>Analítica pedida a ACOSOL antes de elegir el tipo de campo</td></tr>
+      <tr><td>Actividad insuficiente</td><td>El recinto no cubre su coste anual</td><td>Compromisos de clientes antes de la obra; el suelo respalda parte del capital</td></tr>
+      <tr><td>Financiación del IVA</td><td>Pico de caja superior a la inversión</td><td>Devolución mensual de IVA o póliza puente</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="propuesta">
+  <span class="ceja">11 · Propuesta al inversor</span>
+  <h2>Uso de fondos por tramos</h2>
+  <p class="entrada">El promotor es el primer inversor y aporta 100.000 €. El resto entra en tres tramos, cada uno con su condición.</p>
+  <div class="tabla"><table id="t-tramos"><thead><tr><th>Tramo</th><th class="d">Importe</th><th>Para qué</th><th>Condición de desembolso</th></tr></thead><tbody></tbody></table></div>
+  <ul>
+    <li><strong>Garantía.</strong> El suelo se compra a nombre de la sociedad del proyecto: el 62 % de la inversión queda en un activo inmobiliario.</li>
+    <li><strong>Todo dentro.</strong> Los ingresos del recinto y las comisiones del concierge quedan en la misma sociedad.</li>
+    <li><strong>Estructura.</strong> Reparto y retorno preferente, a negociar con cada inversor y a revisar con abogado y asesor fiscal.</li>
+  </ul>
+</section>
+
+<section id="fuentes">
+  <span class="ceja">12 · Fuentes</span>
+  <h2>Base de cada cifra</h2>
+  <p class="nota">Las referencias se localizaron con buscador y no se han comprobado en la página de origen. Las partidas marcadas como estimación propia no tienen fuente publicada: hay que sustituirlas por presupuestos.</p>
+  <ul class="fuentes" id="l-fuentes"></ul>
+</section>
+
+</main>
+</div>
+<footer><div class="caja">Magno Football Center · Documento informativo. No es una oferta de valores ni garantiza ningún resultado.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="datos.js"></script>
+<script src="cifras.js"></script>
+<script src="escena3d.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>
