@@ -136,7 +136,7 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
 
 <div class="caja">
 <nav class="indice" aria-label="Capítulos">
-  <a href="#claves">Cifras clave</a><a href="#magno">Magno Marbella</a><a href="#viable">Versión viable</a><a href="#f7">Fútbol 7 y clubes</a><a href="#vistas">Vistas</a><a href="#recinto">El recinto</a><a href="#rendimiento">Alto rendimiento</a><a href="#invierno">Invierno</a><a href="#terreno">Terreno</a><a href="#agua">Agua</a><a href="#campo">El campo</a><a href="#inversion">Inversión</a><a href="#mantenimiento">Mantenimiento</a><a href="#caja">Caja e IVA</a><a href="#viabilidad">Viabilidad</a><a href="#calendario">Calendario</a><a href="#riesgos">Riesgos</a><a href="#propuesta">Propuesta</a><a href="#fuentes">Fuentes</a>
+  <a href="#claves">Cifras clave</a><a href="#magno">Magno Marbella</a><a href="#viable">Versión viable</a><a href="#facturacion">Facturación</a><a href="#f7">Fútbol 7 y clubes</a><a href="#vistas">Vistas</a><a href="#recinto">El recinto</a><a href="#rendimiento">Alto rendimiento</a><a href="#invierno">Invierno</a><a href="#terreno">Terreno</a><a href="#agua">Agua</a><a href="#campo">El campo</a><a href="#inversion">Inversión</a><a href="#mantenimiento">Mantenimiento</a><a href="#caja">Caja e IVA</a><a href="#viabilidad">Viabilidad</a><a href="#calendario">Calendario</a><a href="#riesgos">Riesgos</a><a href="#propuesta">Propuesta</a><a href="#fuentes">Fuentes</a>
 </nav>
 <main>
 
@@ -217,6 +217,40 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
   <div class="tabla"><table id="v-paquete"></table></div>
   <p class="nota">Es una combinación de referencia: se puede cambiar una línea por otra con la tabla de unidades. Las cantidades son objetivos de venta, no previsión de ingresos.</p>
   <p class="aviso">El campo solo no lo paga. Sus 700 horas al año, al precio real facturado en 2026 (480 € la hora), dan como máximo 336.000 €. Más de la mitad del margen necesario tiene que venir de la agencia: villas, compraventa, entrenadores y servicio a distancia.</p>
+</section>
+
+<section id="facturacion">
+  <p class="antetitulo">Ingresos, margen y gastos</p>
+  <h2>Facturación completa, año 1 a 5</h2>
+  <p class="entrada">Partiendo de lo facturado en 2026 y creciendo poco a poco, el centro y la agencia pasan de 252.000 € el primer año a 850.000 € el quinto. El margen que queda cubre del 21 % al 71 % de los gastos fijos: con este plan el centro pierde dinero los cinco años, 2,15 M€ acumulados, antes de retribuir al inversor.</p>
+  <div class="tabla"><table id="v-fa_resumen"></table></div>
+  <ul>
+    <li><strong>Qué es real.</strong> Solo la facturación de 2026: 110.919 €, de ellos 63.360 € de campo. Clubes, servicio a distancia, cantera, torneos y fisioterapia no tienen hoy ni un euro facturado.</li>
+    <li><strong>Qué mueve el resultado.</strong> El servicio a distancia y los clubes son las dos líneas que más crecen; juntas pasan de 51.000 € de margen a 389.000 €. Las comisiones de la agencia, tal como están hoy, pesan poco: 24.000 € a 40.000 €.</li>
+    <li><strong>Lo que cerraría el hueco.</strong> El precio del campo y la compraventa. Cobrar el fútbol 11 a tarifa de folleto suma 204.000 € en el año 5; cada venta de propiedad, 106.000 €. Ninguna de las dos cosas está demostrada.</li>
+    <li><strong>Plantilla.</strong> El resultado principal mantiene la plantilla del año 1. Contratando según el plan por hitos, la pérdida del año 5 sube a 534.000 €: con esta facturación los hitos de contratación no se alcanzan.</li>
+  </ul>
+  <h3>Facturación por línea</h3>
+  <div class="tabla"><table id="v-fa_fact"></table></div>
+  <h3>Margen que queda por línea</h3>
+  <div class="tabla"><table id="v-fa_margen"></table></div>
+  <h3>Supuestos, línea a línea</h3>
+  <div class="tabla"><table id="v-fa_supuestos"></table></div>
+  <h3>Facturación mes a mes</h3>
+  <div class="tabla"><table id="v-fa_mes_fact"></table></div>
+  <h3>Margen mes a mes</h3>
+  <div class="tabla"><table id="v-fa_mes_margen"></table></div>
+  <p class="nota">Las líneas de jugadores individuales se reparten por meses según la facturación real de 2025 y 2026: junio concentra el 45 %. Los únicos meses cuyo margen cubre el gasto fijo son junio en el año 3, enero y junio en el año 4, y enero, febrero, marzo, junio y julio en el año 5.</p>
+  <h3>Año 1, mes a mes y línea a línea</h3>
+  <div class="tabla"><table id="v-fa_detalle1"></table></div>
+  <h3>Año 5, mes a mes y línea a línea</h3>
+  <div class="tabla"><table id="v-fa_detalle5"></table></div>
+  <h3>Capacidad de los campos</h3>
+  <div class="tabla"><table id="v-fa_capacidad"></table></div>
+  <p class="nota">Un campo de césped natural admite unas 700 horas al año y, como supuesto, 90 en un mes punta. El fútbol 11 llega justo a junio del año 5: ahí está el límite, no en las ventanas de clubes. Calculado con un fútbol 11 y el fútbol 7, sin segundo campo.</p>
+  <h3>Sensibilidad</h3>
+  <div class="tabla"><table id="v-fa_sens"></table></div>
+  <p class="aviso">Es un plan de trabajo con supuestos a la vista, no una previsión. A este resultado le falta además la retribución del inversor: un 8 % sobre 7,34 a 10,72 M€ son 587.000 a 857.000 € al año.</p>
 </section>
 
 <section id="f7">
@@ -483,6 +517,7 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
 <script src="viable_tablas.js"></script>
 <script src="f7_tablas.js"></script>
 <script src="clubes_tablas.js"></script>
+<script src="facturacion_tablas.js"></script>
 <script src="escena3d.js"></script>
 <script src="pagina.js"></script>
 </body>
