@@ -11,10 +11,10 @@
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
 
-  const CIELO = 0xc9dbe6;
+  const CIELO = 0xdfe8ea;
   const escena = new T.Scene();
   escena.background = new T.Color(CIELO);
-  escena.fog = new T.Fog(CIELO, 520, 1500);
+  escena.fog = new T.Fog(CIELO, 600, 1700);
   const camara = new T.PerspectiveCamera(42, 1, 0.3, 3000);
 
   escena.add(new T.HemisphereLight(0xffffff, 0x8f8a70, 0.78));
@@ -26,10 +26,24 @@
   sol.target.position.set(110, 0, 0);
   escena.add(sol, sol.target);
 
+  function lienzoTex(w, h, fn, rx, ry) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h);
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; if (rx) t.repeat.set(rx, ry || 1);
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+  }
+  let semilla = 7; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  function ruido(x, w, h, n, a) { for (let i = 0; i < n; i++) { x.fillStyle = 'rgba(' + (azar() < 0.5 ? '0,0,0' : '255,255,255') + ',' + (azar() * a) + ')'; x.fillRect(azar() * w, azar() * h, 2, 2); } }
+  const texMadera = (base, junta) => lienzoTex(256, 256, (x, w, h) => {
+    x.fillStyle = base; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 16; i++) { x.fillStyle = 'rgba(0,0,0,' + (0.02 + azar() * 0.1) + ')'; x.fillRect(i * 16, 0, 16, h); x.fillStyle = junta; x.fillRect(i * 16, 0, 1.5, h); }
+    ruido(x, w, h, 1200, 0.07);
+  }, 3, 1);
+  const texGrano = (base, n, a) => lienzoTex(256, 256, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); ruido(x, w, h, n, a); }, 6, 6);
+  const MT = (map, extra) => new T.MeshLambertMaterial(Object.assign({ map }, extra || {}));
   const M = (color, extra) => new T.MeshLambertMaterial(Object.assign({ color }, extra || {}));
   const mat = {
-    crema: M(0xf1efe6), madera: M(0xc79a68), maderaOscura: M(0x4a3a2c), tarima: M(0xb08a5e), piedra: M(0x8d8d88), pino: M(0x2f5d3a), maderaClara: M(0xd9a05b, { side: T.DoubleSide }), teja: M(0x2e2e2c, { side: T.DoubleSide }), blanco: M(0xdcc096, { side: T.BackSide }),
-    cristal: new T.MeshBasicMaterial({ color: 0xbfe3ee, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false }), goma: M(0x4a4f55), azul: M(0x3f7fb5), granate: M(0x9a3b45), tartan: M(0x3f9a4f), gres: M(0xd8cdb8), piscina: M(0x1f5560), tejado: M(0x2a2a26), negro: M(0x141412), oro: M(0xc39a52), acero: M(0x8e979c),
+    crema: M(0xf1efe6), madera: MT(texMadera('#c79a68', 'rgba(70,45,20,.5)')), maderaOscura: MT(texMadera('#4f3d2e', 'rgba(15,10,5,.6)')), tarima: MT(texMadera('#b58f62', 'rgba(60,40,20,.45)')), piedra: M(0x8d8d88), estuco: MT(texGrano('#f1ecdf', 2500, 0.04), { emissive: 0x4a463c }), asfalto: MT(texGrano('#5d5e5c', 3000, 0.08)), pino: M(0x2f5d3a), maderaClara: MT(texMadera('#dcae72', 'rgba(90,60,25,.35)'), { side: T.DoubleSide }), teja: M(0x2e2e2c, { side: T.DoubleSide }), blanco: M(0xdcc096, { side: T.BackSide }),
+    cristal: new T.MeshBasicMaterial({ color: 0xbfe3ee, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false }), goma: M(0x4a4f55), azul: M(0x3f7fb5), granate: M(0x9a3b45), tartan: M(0x3f9a4f), gres: M(0xd8cdb8), piscina: M(0x1f5560), tejado: M(0x2a2a26), negro: M(0x141412), oro: M(0xc39a52), acero: M(0x8e979c),
     grava: M(0xb7b09c), agua: M(0x4aa3c4), vidrio: M(0x24343c), tronco: M(0x5b4a35),
     olivo: M(0x6f7f4a), arbol: M(0x3f6b3a), tierra: M(0xa39a7c), borde: M(0x2c7a4a),
     foco: new T.MeshBasicMaterial({ color: 0xfff3c4 }), red: new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false }),
@@ -65,8 +79,16 @@
     return c;
   }
 
+  // ---- cielo, sierra al norte y mar al sur ----
+  escena.add(new T.Mesh(new T.SphereGeometry(2700, 24, 12), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, depthWrite: false, map: lienzoTex(4, 256, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3f7fbe'); g.addColorStop(0.42, '#9ec3df'); g.addColorStop(0.5, '#dfe8ea'); g.addColorStop(1, '#dfe8ea'); x.fillStyle = g; x.fillRect(0, 0, w, h); }) })));
+  [[-900, -1500, 480, 210], [-420, -1620, 560, 330], [60, -1750, 720, 470], [560, -1650, 620, 360], [1050, -1520, 520, 250]].forEach((m, i) => {
+    const c = new T.Mesh(new T.ConeGeometry(m[2], m[3], 7), new T.MeshLambertMaterial({ color: i % 2 ? 0x6f7f90 : 0x66778a, fog: false, flatShading: true }));
+    c.position.set(m[0], m[3] / 2 - 12, m[1]); c.rotation.y = i * 1.3; escena.add(c); });
+  (function () { const mar = new T.Mesh(new T.PlaneGeometry(5000, 900), new T.MeshBasicMaterial({ color: 0x6f9dbd, fog: false })); mar.rotation.x = -Math.PI / 2; mar.position.set(100, -0.2, 1750); escena.add(mar); })();
+
   // ---- terreno: foto aérea real como suelo ----
-  const lejos = new T.Mesh(new T.PlaneGeometry(4000, 4000), M(0xa59d80));
+  const lejos = new T.Mesh(new T.PlaneGeometry(4000, 4000), M(0x7f8468));
   lejos.rotation.x = -Math.PI / 2; lejos.position.y = -0.4; escena.add(lejos);
   const foto = new T.Group();
   const texFoto = new T.TextureLoader().load('aerea.jpg', () => pintar());
@@ -80,7 +102,6 @@
     const g = new T.BufferGeometry().setFromPoints(puntos.concat([puntos[0]]).map(p => new T.Vector3(p[0], 0.35, -p[1])));
     grupo.add(new T.Line(g, new T.LineBasicMaterial({ color })));
   }
-  contorno(escena, D.norte, 0xffe14d); contorno(escena, D.sur, 0xffe14d);
   // explanada de la zona construida, para que de cerca no se vea la foto ampliada
   const explanada = M(0xd3c9ab);
   poligono(fase1, [[38, 8], [209, 8], [211, 90], [40, 90]], explanada, 0.05).receiveShadow = true;
@@ -91,6 +112,7 @@
     const c = document.createElement('canvas'); c.width = 1050; c.height = 680;
     const x = c.getContext('2d');
     for (let i = 0; i < 14; i++) { x.fillStyle = i % 2 ? '#2f9a57' : '#2a8c4e'; x.fillRect(i * 75, 0, 75, 680); }
+    ruido(x, 1050, 680, 14000, 0.05);
     x.strokeStyle = '#f4f7f2'; x.lineWidth = 3;
     x.strokeRect(2, 2, 1046, 676);
     x.beginPath(); x.moveTo(525, 0); x.lineTo(525, 680); x.stroke();
@@ -113,7 +135,7 @@
   }
   function campo(grupo, c, cruzado) {
     const [u0, u1, v0, v1] = c, cx = (u0 + u1) / 2, cz = -(v0 + v1) / 2;
-    plano(grupo, u0 - 3, u1 + 3, v0 - 3, v1 + 3, mat.borde, 0.12);
+    plano(grupo, u0 - 1.2, u1 + 1.2, v0 - 1.2, v1 + 1.2, mat.borde, 0.12);
     const m = new T.Mesh(new T.PlaneGeometry(105, 68), matCampo);
     m.rotation.x = -Math.PI / 2; if (cruzado) m.rotation.z = Math.PI / 2;
     m.position.set(cx, 0.16, cz); m.receiveShadow = true; grupo.add(m);
@@ -126,6 +148,8 @@
     }
   }
   campo(fase1, D.campo1, false);
+  [[128, 60, 0], [136, 48, 0], [141, 66, 0], [150, 55, 1], [158, 44, 1], [163, 62, 0], [171, 50, 1], [178, 58, 1], [150, 30, 2], [118, 54, 2]].forEach(j => persona(fase1, j[0], j[1], [0xf1efe6, 0x141412, 0xc39a52][j[2]], 0.16));
+  [[160, -30, 0], [172, -52, 1], [181, -40, 0], [166, -66, 1], [176, -20, 2]].forEach(j => persona(fase2, j[0], j[1], [0xf1efe6, 0x9a3b45, 0xc39a52][j[2]], 0.16));
   campo(fase2, D.campo2, true);
 
   // ---- módulos de madera, gimnasio acristalado y zona de recuperación ----
@@ -136,14 +160,66 @@
   }
   function ventanas(grupo, u0, u1, v0, v1) {
     const n = Math.max(2, Math.round((v1 - v0) / 3));
-    for (let i = 0; i < n; i++) {
-      const v = v0 + (i + 0.5) * (v1 - v0) / n;
-      [u1 + 0.03, u0 - 0.03].forEach(u => { const w = new T.Mesh(new T.PlaneGeometry(1.3, 1.5), mat.vidrio); w.rotation.y = u > u0 ? Math.PI / 2 : -Math.PI / 2; w.position.set(u, 1.75, -v); grupo.add(w); });
-    }
+    for (let i = 0; i < n; i++) { const v = v0 + (i + 0.5) * (v1 - v0) / n;
+      [u0 - 0.03, u0 + 0.19].forEach(u => { const w = new T.Mesh(new T.PlaneGeometry(1.3, 1.3), mat.vidrio); w.rotation.y = u < u0 ? -Math.PI / 2 : Math.PI / 2; w.position.set(u, 1.85, -v); grupo.add(w); }); }
   }
-  function modulo(grupo, u0, u1, v0, v1) {
-    caja(grupo, u0, u1, v0, v1, 2.8, mat.madera, 0.2); caja(grupo, u0 - 0.1, u1 + 0.1, v0 - 0.1, v1 + 0.1, 0.2, mat.negro, 0);
+  // módulo de madera hueco: tres paredes, fachada este acristalada, techo de madera y cubierta a dos aguas
+  function modulo(grupo, u0, u1, v0, v1, suelo) {
+    const h = 2.8, e = 0.16;
+    caja(grupo, u0 - 0.1, u1 + 0.1, v0 - 0.1, v1 + 0.1, 0.2, mat.negro, 0);
+    plano(grupo, u0, u1, v0, v1, suelo || mat.tarima, 0.22);
+    caja(grupo, u0, u0 + e, v0, v1, h, mat.madera, 0.2); caja(grupo, u0, u1, v0, v0 + e, h, mat.madera, 0.2); caja(grupo, u0, u1, v1 - e, v1, h, mat.madera, 0.2);
+    const n = Math.max(2, Math.round((v1 - v0) / 3.2));
+    for (let i = 0; i <= n; i++) { const v = v0 + i * (v1 - v0) / n; caja(grupo, u1 - 0.14, u1, v - 0.07, v + 0.07, h, mat.maderaOscura, 0.2); }
+    const gl = new T.Mesh(new T.PlaneGeometry(v1 - v0, 2.2), mat.cristal); gl.rotation.y = Math.PI / 2; gl.position.set(u1 - 0.07, 1.3, -(v0 + v1) / 2); grupo.add(gl);
+    caja(grupo, u1 - 0.14, u1, v0, v1, 0.6, mat.madera, 2.4);
+    const t = new T.Mesh(new T.PlaneGeometry(u1 - u0, v1 - v0), mat.maderaClara); t.rotation.x = Math.PI / 2; t.position.set((u0 + u1) / 2, 2.95, -(v0 + v1) / 2); grupo.add(t);
     cubierta(grupo, u0, u1, v0, v1, 3.0, 1.5, mat.teja); ventanas(grupo, u0, u1, v0, v1);
+  }
+  // ---- mobiliario y personas ----
+  function mesa(g, u, v, w, d, m) { caja(g, u - w / 2, u + w / 2, v - d / 2, v + d / 2, 0.05, m || mat.maderaClara, 0.95);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const a = u + q[0] * (w / 2 - 0.08), b = v + q[1] * (d / 2 - 0.08); caja(g, a - 0.03, a + 0.03, b - 0.03, b + 0.03, 0.73, mat.negro, 0.22); }); }
+  function silla(g, u, v, dir, m) { caja(g, u - 0.23, u + 0.23, v - 0.23, v + 0.23, 0.08, m || mat.negro, 0.62); const b = v + (dir || -1) * 0.22; caja(g, u - 0.23, u + 0.23, b - 0.03, b + 0.03, 0.5, m || mat.negro, 0.7); caja(g, u - 0.04, u + 0.04, v - 0.04, v + 0.04, 0.4, mat.acero, 0.22); }
+  function pantalla(g, u, v, ancho, alto, y, giro, imagen) {
+    const p = new T.Mesh(new T.BoxGeometry(ancho, alto, 0.06), mat.negro); p.position.set(u, y, -v); p.rotation.y = giro || 0; g.add(p);
+    const i = new T.Mesh(new T.PlaneGeometry(ancho - 0.1, alto - 0.1), imagen || new T.MeshBasicMaterial({ color: 0x27414d })); i.position.z = 0.035; p.add(i); return p; }
+  function camilla(g, u, v) { caja(g, u - 0.35, u + 0.35, v - 1, v + 1, 0.12, mat.crema, 0.78); caja(g, u - 0.28, u + 0.28, v - 0.8, v + 0.8, 0.56, mat.negro, 0.22); }
+  function persona(g, u, v, color, y0) { y0 = y0 || 0.2;
+    const neutro = y0 > 0.17; const c = sombra(new T.Mesh(new T.CylinderGeometry(0.2, 0.16, 0.75, 8), M(neutro ? 0xe4e1d8 : color))); c.position.set(u, y0 + 1.15, -v); g.add(c);
+    const p = sombra(new T.Mesh(new T.CylinderGeometry(0.15, 0.11, 0.8, 8), M(neutro ? 0xd2cfc6 : 0x1c1c1c))); p.position.set(u, y0 + 0.4, -v); g.add(p);
+    const k = new T.Mesh(new T.SphereGeometry(0.13, 10, 8), M(neutro ? 0xe4e1d8 : 0xd9a983)); k.position.set(u, y0 + 1.68, -v); g.add(k); }
+  function planta(g, u, v) { caja(g, u - 0.22, u + 0.22, v - 0.22, v + 0.22, 0.45, mat.negro, 0.22); const c = new T.Mesh(new T.SphereGeometry(0.42, 8, 6), mat.arbol); c.position.set(u, 1.2, -v); c.scale.y = 1.5; g.add(c); }
+  const pantallaCampo = () => new T.MeshBasicMaterial({ map: matCampo.map });
+  function oficinas(g, u0, u1, v0, v1) {
+    modulo(g, u0, u1, v0, v1);
+    caja(g, u0 + 4, u0 + 8, v1 - 3.2, v1 - 2.5, 1.1, mat.maderaOscura, 0.22); caja(g, u0 + 4, u0 + 8, v1 - 2.5, v1 - 2.46, 0.25, mat.oro, 0.8); persona(g, u0 + 6, v1 - 3.8, 0x141412);   // recepción
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const u = u0 + 2.2 + j * 3.2, v = v0 + 3 + i * 2.6;                                                      // puestos
+      mesa(g, u, v, 1.6, 0.8); pantalla(g, u, v + 0.22, 0.6, 0.36, 1.26, 0); silla(g, u, v - 0.7, -1); }
+    persona(g, u0 + 2.2, v0 + 4.9, 0xc39a52); persona(g, u0 + 5.4, v0 + 2.3, 0xf1efe6);
+    mesa(g, u1 - 3, v0 + 4.5, 1.4, 3.8, mat.maderaOscura); for (let k = 0; k < 4; k++) { const u = u1 - 3, v = v0 + 3.2 + k * 0.85; caja(g, u - 1.25, u - 0.8, v - 0.23, v + 0.23, 0.5, mat.negro, 0.22); caja(g, u + 0.8, u + 1.25, v - 0.23, v + 0.23, 0.5, mat.negro, 0.22); }
+    pantalla(g, u0 + 0.2, v0 + 6, 2.6, 1.4, 1.9, Math.PI / 2, pantallaCampo());
+    caja(g, u1 - 4.2, u1 - 1.2, v1 - 6.4, v1 - 5.5, 0.45, mat.crema, 0.22); caja(g, u1 - 4.2, u1 - 1.2, v1 - 5.6, v1 - 5.4, 0.85, mat.crema, 0.22); caja(g, u1 - 3.3, u1 - 2.1, v1 - 8, v1 - 7.3, 0.4, mat.maderaOscura, 0.22);
+    planta(g, u0 + 0.7, v1 - 0.8); planta(g, u1 - 0.8, v1 - 0.8); planta(g, u1 - 0.8, v0 + 0.8);
+  }
+  function vestuarios(g, u0, u1, v0, v1) {
+    modulo(g, u0, u1, v0, v1, mat.gres);
+    caja(g, u0 + 0.2, u0 + 0.7, v0 + 0.6, v1 - 0.6, 1.9, mat.acero, 0.22); caja(g, u0 + 1.2, u0 + 1.7, v0 + 0.8, v1 - 0.8, 0.45, mat.maderaClara, 0.22);
+    caja(g, u0 + 5.5, u0 + 6.5, v0 + 2, v1 - 2, 0.45, mat.maderaClara, 0.22); caja(g, u1 - 2.4, u1 - 1.9, v0 + 0.8, v1 - 0.8, 0.45, mat.maderaClara, 0.22);
+  }
+  function salud(g, u0, u1, v0, v1) {
+    modulo(g, u0, u1, v0, v1);
+    [v0 + 6.4, v0 + 12, v0 + 17.4].forEach(v => { const m = new T.Mesh(new T.PlaneGeometry(u1 - u0 - 2.6, 2.6), mat.cristal); m.position.set(u0 + (u1 - u0 - 2.6) / 2, 1.5, -v); g.add(m); caja(g, u0, u1 - 2.6, v - 0.05, v + 0.05, 0.12, mat.maderaOscura, 2.8); });
+    pantalla(g, (u0 + u1) / 2, v0 + 0.22, 4.4, 2.3, 1.7, Math.PI, pantallaCampo());                                                      // sala de análisis
+    for (let f = 0; f < 2; f++) for (let k = 0; k < 5; k++) silla(g, u0 + 2 + k * 1.7, v0 + 3 + f * 1.5, 1, mat.maderaOscura);
+    mesa(g, u1 - 2, v0 + 5.3, 1.5, 0.7); pantalla(g, u1 - 2, v0 + 5.1, 0.6, 0.36, 1.26, 0); persona(g, u1 - 2, v0 + 5.9, 0x141412);
+    caja(g, u0 + 1.5, u0 + 4, v0 + 8, v0 + 9, 0.3, mat.negro, 0.22); caja(g, u0 + 1.9, u0 + 3.2, v0 + 8.1, v0 + 8.9, 1.0, mat.crema, 0.5); caja(g, u0 + 3.5, u0 + 3.6, v0 + 8.1, v0 + 8.9, 1.5, mat.acero, 0.22);   // cinta antigravedad
+    caja(g, u0 + 6.5, u0 + 7.4, v0 + 8.2, v0 + 9.2, 0.55, mat.negro, 0.22); caja(g, u0 + 6.5, u0 + 7.4, v0 + 9.1, v0 + 9.3, 1.1, mat.negro, 0.22); caja(g, u0 + 7.6, u0 + 8.1, v0 + 8.4, v0 + 9, 1.3, mat.acero, 0.22);  // isocinético
+    persona(g, u0 + 2.6, v0 + 8.5, 0xc39a52, 0.55);
+    for (let k = 0; k < 4; k++) { camilla(g, u0 + 1.6 + k * 2.5, v0 + 14.6); caja(g, u0 + 2.5 + k * 2.5, u0 + 2.9 + k * 2.5, v0 + 15.2, v0 + 15.6, 0.9, mat.acero, 0.22); }                 // fisioterapia, cuatro camillas
+    persona(g, u0 + 2.4, v0 + 14.2, 0xf1efe6); persona(g, u0 + 7.4, v0 + 14.9, 0xf1efe6);
+    const crio = sombra(new T.Mesh(new T.CylinderGeometry(0.75, 0.75, 2.2, 20), mat.acero)); crio.position.set(u0 + 1.6, 1.32, -(v0 + 19.5)); g.add(crio);          // crioterapia
+    const aro = new T.Mesh(new T.CylinderGeometry(0.78, 0.78, 0.12, 20), new T.MeshBasicMaterial({ color: 0x8fe0f5 })); aro.position.set(u0 + 1.6, 2.3, -(v0 + 19.5)); g.add(aro);
+    for (let k = 0; k < 3; k++) { mesa(g, u0 + 4.6 + k * 2.3, v0 + 20.3, 1.4, 0.7); silla(g, u0 + 4.6 + k * 2.3, v0 + 19.6, -1); }                                  // despachos
   }
   function gimnasio(grupo, u0, u1, v0, v1) {
     const cx = (u0 + u1) / 2, alto = 3.6;
@@ -174,6 +250,8 @@
     for (let i = 0; i < 4; i++) { const v = v0 + 3 + i * 5.2;                                   // máquinas y bancos
       caja(grupo, u1 - 3, u1 - 1.2, v - 0.5, v + 0.5, 1.5, mat.acero, 0.25); caja(grupo, u1 - 2.8, u1 - 1.4, v + 1.4, v + 1.9, 0.5, mat.negro, 0.25); }
     caja(grupo, u1 - 0.9, u1 - 0.4, v0 + 1, v1 - 1, 0.9, mat.negro, 0.25);                       // mancuernero
+    for (let i = 0; i < 3; i++) { const v = v1 - 2 - i * 1.5; caja(grupo, cx + 2, cx + 4, v - 0.4, v + 0.4, 0.25, mat.negro, 0.25); caja(grupo, cx + 3.8, cx + 3.95, v - 0.4, v + 0.4, 1.2, mat.acero, 0.25); }   // cintas de correr
+    persona(grupo, u0 + 2.4, v0 + 5.3, 0xc39a52, 0.25); persona(grupo, cx - 1, v0 + 9, 0xf1efe6, 0.25); persona(grupo, cx + 3, v1 - 2, 0x9a3b45, 0.5); persona(grupo, u1 - 2.2, v0 + 9.6, 0x141412, 0.25);
   }
   function recuperacion(grupo, u0, u1, v0, v1) {
     modulo(grupo, u0, u1, v0, v1);
@@ -185,12 +263,12 @@
     [[u0 + 5.6, v0 + 4.5], [u0 + 6.2, v0 + 4.5]].forEach(q => caja(grupo, q[0] - 0.03, q[0] + 0.03, q[1] - 0.03, q[1] + 0.03, 1.1, mat.acero, 0.3));
     [0, 1].forEach(i => caja(grupo, u0 + 1 + i * 2.6, u0 + 3 + i * 2.6, v0 + 1, v0 + 1.8, 0.7, mat.crema, 0.3));   // camillas
   }
-  modulo(fase1, D.modulos[0][1], D.modulos[0][2], D.modulos[0][3], D.modulos[0][4]);
-  modulo(fase1, D.modulos[1][1], D.modulos[1][2], D.modulos[1][3], D.modulos[1][4]);
+  oficinas(fase1, D.modulos[0][1], D.modulos[0][2], D.modulos[0][3], D.modulos[0][4]);
+  vestuarios(fase1, D.modulos[1][1], D.modulos[1][2], D.modulos[1][3], D.modulos[1][4]);
   gimnasio(fase1, D.modulos[2][1], D.modulos[2][2], D.modulos[2][3], D.modulos[2][4]);
   recuperacion(fase1, D.modulos[3][1], D.modulos[3][2], D.modulos[3][3], D.modulos[3][4]);
-  D.modulos2.forEach(m => modulo(fase2, m[1], m[2], m[3], m[4]));
-  modulo(fase1, D.modulos[5][1], D.modulos[5][2], D.modulos[5][3], D.modulos[5][4]);
+  D.modulos2.forEach((m, i) => (i ? modulo : vestuarios)(fase2, m[1], m[2], m[3], m[4]));
+  salud(fase1, D.modulos[5][1], D.modulos[5][2], D.modulos[5][3], D.modulos[5][4]);
   // zona nórdica exterior: saunas de madera, baños fríos y tina caliente sobre tarima, entre pinos
   (function (g, u0, u1, v0, v1) {
     plano(g, u0, u1, v0, v1, mat.tarima, 0.24);
@@ -204,6 +282,10 @@
     const agua = new T.Mesh(new T.CircleGeometry(0.98, 20), new T.MeshBasicMaterial({ color: 0x6fc3d3 })); agua.rotation.x = -Math.PI / 2; agua.position.set(u1 - 2.4, 1.27, -(v1 - 2.6)); g.add(agua);
     [0, 1].forEach(i => { const a = u1 - 3.4, b = v0 + 1.2 + i * 2.2;
       caja(g, a, a + 2, b, b + 1.1, 0.8, mat.maderaOscura, 0.25); const w = new T.Mesh(new T.PlaneGeometry(1.8, 0.9), new T.MeshBasicMaterial({ color: 0x9fe0ee })); w.rotation.x = -Math.PI / 2; w.position.set(a + 1, 1.07, -(b + 0.55)); g.add(w); });
+    for (let i = 0; i < 3; i++) { const a = u0 + 4.6 + i * 1.1; caja(g, a, a + 0.7, v1 - 6.4, v1 - 4.5, 0.3, mat.maderaClara, 0.3); caja(g, a, a + 0.7, v1 - 4.9, v1 - 4.5, 0.35, mat.maderaClara, 0.55); }
+    const fuego = sombra(new T.Mesh(new T.CylinderGeometry(0.55, 0.4, 0.5, 14), mat.negro)); fuego.position.set(u0 + 6.2, 0.5, -(v0 + 3.2)); g.add(fuego);
+    const llama = new T.Mesh(new T.ConeGeometry(0.3, 0.7, 8), new T.MeshBasicMaterial({ color: 0xffa23a })); llama.position.set(u0 + 6.2, 1.05, -(v0 + 3.2)); g.add(llama);
+    persona(g, u1 - 2.4, v1 - 4.4, 0xf1efe6, 0.25);
     [[u0 + 5.2, v0 + 6], [u0 + 5.9, v0 + 6.6], [u0 + 5, v0 + 7.1]].forEach(q => { const r = sombra(new T.Mesh(new T.DodecahedronGeometry(0.45), mat.piedra)); r.position.set(q[0], 0.5, -q[1]); g.add(r); });
     [[u0 - 1.5, v0 + 1], [u0 - 1.8, v0 + 6], [u0 - 1.4, v1 - 1], [u0 + 3, v1 + 1.6], [u1 - 1, v1 + 1.8], [u0 + 4.6, v0 - 1.6], [u1 - 0.5, v0 - 1.8], [u0 + 5.5, v0 + 4]].forEach((q, i) => {
       const h = 5 + (i % 3); const t = sombra(new T.Mesh(new T.CylinderGeometry(0.14, 0.2, h * 0.4, 6), mat.maderaOscura)); t.position.set(q[0], h * 0.2, -q[1]); g.add(t);
@@ -242,6 +324,10 @@
   D.torres1.forEach(t => torre(fase1, t[0], t[1]));
   D.torres2.forEach(t => torre(fase2, t[0], t[1]));
 
+  function arbol(grupo, u, v, tam, material) {
+    const t = new T.Mesh(new T.CylinderGeometry(0.18, 0.25, tam * 0.9, 6), mat.tronco); t.position.set(u, tam * 0.45, -v); grupo.add(t);
+    const c = sombra(new T.Mesh(new T.SphereGeometry(tam * 0.62, 8, 6), material)); c.position.set(u, tam * 1.05, -v); c.scale.y = 0.8; grupo.add(c);
+  }
   // ---- aparcamiento con la flota ----
   function vehiculo(grupo, u, v, giro, color, furgo) {
     const g = new T.Group(), largo = furgo ? 5.4 : 4.4, alto = furgo ? 2 : 1.05;
@@ -252,12 +338,20 @@
     g.position.set(u, 0.12, -v); g.rotation.y = giro; grupo.add(g);
   }
   (function () {
-    const [u0, u1, v0, v1] = D.aparcamiento;
-    plano(fase1, u0, u1, v0, v1, mat.grava, 0.1);
+    const [u0, u1, v0, v1] = D.aparcamiento, w = u1 - u0, h = v1 - v0;
+    const tex = lienzoTex(640, 600, (x, W, H) => { x.fillStyle = '#b9b19b'; x.fillRect(0, 0, W, H); ruido(x, W, H, 9000, 0.09);
+      x.fillStyle = '#8f8a7c'; x.fillRect(0, H * 0.22, W, H * 0.56); ruido(x, W, H, 5000, 0.06);
+      x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 2.5;
+      for (let i = 0; i <= 10; i++) { const px = (1.45 + i * 3.1) / w * W; x.beginPath(); x.moveTo(px, 4); x.lineTo(px, H * 0.2); x.moveTo(px, H * 0.8); x.lineTo(px, H - 4); x.stroke(); } });
+    tex.repeat.set(1, 1); plano(fase1, u0, u1, v0, v1, MT(tex), 0.1);
+    caja(fase1, u0 - 0.15, u1 + 0.15, v0 - 0.15, v0, 0.18, mat.maderaOscura, 0.1); caja(fase1, u0 - 0.15, u0, v0, v1, 0.18, mat.maderaOscura, 0.1);
     const colores = [0xe8e8e4, 0x1c1c1c, 0x7c8388, 0xf5f5f2, 0x2c3b4a, 0x9a2f25, 0xd9d9d4];
-    for (let i = 0; i < 9; i++) vehiculo(fase1, u0 + 3 + i * 3.1, v1 - 3.4, 0, colores[i % 7], false);
-    for (let i = 0; i < 4; i++) vehiculo(fase1, u0 + 3.5 + i * 3.4, v0 + 3.6, Math.PI, 0x161614, true);
-    for (let i = 0; i < 5; i++) vehiculo(fase1, u0 + 18 + i * 3.1, v0 + 3.2, Math.PI, colores[(i + 3) % 7], false);
+    for (let i = 0; i < 9; i++) vehiculo(fase1, u0 + 3 + i * 3.1, v1 - 3.2, 0, colores[i % 7], false);
+    for (let i = 0; i < 4; i++) vehiculo(fase1, u0 + 3 + i * 3.1, v0 + 3.4, Math.PI, 0x161614, true);
+    for (let i = 5; i < 10; i++) vehiculo(fase1, u0 + 3 + i * 3.1, v0 + 3.2, Math.PI, colores[(i + 3) % 7], false);
+    for (let i = 0; i < 5; i++) { arbol(fase1, u0 + 2 + i * 7, v1 + 1.6, 3.4, mat.arbol); const b = u0 + 4 + i * 6;                       // sombra y balizas
+      caja(fase1, b - 0.06, b + 0.06, v0 + 13.94, v0 + 14.06, 0.9, mat.negro, 0.1); caja(fase1, b - 0.09, b + 0.09, v0 + 13.91, v0 + 14.09, 0.12, mat.foco, 1.0); }
+    poligono(fase1, [[76, 62], [82, 62], [82, 88], [88, 98.4], [79, 97.6], [76, 88]], MT(texGrano('#b9b19b', 3000, 0.09)), 0.09);          // vial de acceso
   })();
 
   // ---- agua: depósito, bombeo y punto de entrega ----
@@ -299,17 +393,26 @@
   })();
 
   // ---- vallado, arbolado y olivar ----
-  function valla(grupo, puntos) {
-    for (let i = 0; i < puntos.length; i++) {
-      const a = puntos[i], b = puntos[(i + 1) % puntos.length], dx = b[0] - a[0], dz = -(b[1] - a[1]), l = Math.hypot(dx, dz);
-      const m = new T.Mesh(new T.PlaneGeometry(l, 2), mat.valla); m.position.set((a[0] + b[0]) / 2, 1.1, -(a[1] + b[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); grupo.add(m);
+  // muro perimetral completo, con entrada en el camino norte
+  const ANILLO = [D.norte[0], D.norte[1]].concat(D.sur.slice(1, 5), D.norte.slice(2));
+  function muro(grupo, pts, iPuerta) {
+    const tramo = (p, q) => { const dx = q[0] - p[0], dz = -(q[1] - p[1]), l = Math.hypot(dx, dz); if (l < 0.4) return null;
+      const m = sombra(new T.Mesh(new T.BoxGeometry(l, 2.2, 0.28), mat.estuco)); m.position.set((p[0] + q[0]) / 2, 1.1, -(p[1] + q[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); grupo.add(m);
+      const c = new T.Mesh(new T.BoxGeometry(l + 0.1, 0.1, 0.44), mat.piedra); c.position.set(m.position.x, 2.25, m.position.z); c.rotation.y = m.rotation.y; grupo.add(c); return m; };
+    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length];
+      if (i !== iPuerta) { tramo(a, b); continue; }
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]), P = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], t0 = 0.5 - 4.5 / l, t1 = 0.5 + 4.5 / l;
+      tramo(a, P(t0)); tramo(P(t1), b);
+      [P(t0), P(t1)].forEach(q => caja(grupo, q[0] - 0.5, q[0] + 0.5, q[1] - 0.5, q[1] + 0.5, 3.2, mat.piedra, 0));
+      const giro = -Math.atan2(-(b[1] - a[1]), b[0] - a[0]), c = P(t0 - 4.2 / l);
+      const cartel = new T.Mesh(new T.BoxGeometry(6.4, 1.3, 0.36), MT(lienzoTex(1024, 208, (x, W, H) => { x.fillStyle = '#0d0d0d'; x.fillRect(0, 0, W, H); x.fillStyle = '#c39a52'; x.fillRect(0, H - 14, W, 14);
+        x.font = '700 64px Archivo, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MAGNO FOOTBALL CENTER', W / 2, H / 2 - 6); })));
+      cartel.material.map.repeat.set(1, 1); cartel.position.set(c[0], 1.35, -c[1]); cartel.rotation.y = giro; grupo.add(cartel);
+      const hoja = P(t1 + 2.3 / l), reja = new T.Mesh(new T.BoxGeometry(4.4, 1.9, 0.08), M(0x1a1a18)); reja.position.set(hoja[0], 1.05, -hoja[1] + 0.3); reja.rotation.y = giro; grupo.add(reja);
     }
   }
-  valla(fase1, D.norte); valla(fase2, D.sur);
-  function arbol(grupo, u, v, tam, material) {
-    const t = new T.Mesh(new T.CylinderGeometry(0.18, 0.25, tam * 0.9, 6), mat.tronco); t.position.set(u, tam * 0.45, -v); grupo.add(t);
-    const c = sombra(new T.Mesh(new T.SphereGeometry(tam * 0.62, 8, 6), material)); c.position.set(u, tam * 1.05, -v); c.scale.y = 0.8; grupo.add(c);
-  }
+  muro(escena, ANILLO, 12);
+  poligono(escena, [[40, 93.5], [150, 98.6], [150, 108], [40, 106]], mat.asfalto, 0.06);                                          // camino de acceso norte
   (function () {
     const libre = (u, v) => { const f = D.franja; return !dentro([u, v], f); };
     for (let u = 100; u < 205; u += 8.5) for (let v = -94; v < -6; v += 8.5)            // olivar de la parcela sur (solo fase 1)
@@ -320,12 +423,13 @@
   })();
 
   // ---- rótulos ----
+  const rotulos = [];
   function rotulo(grupo, texto, u, v, y, ancho) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 112; const x = c.getContext('2d');
     x.fillStyle = 'rgba(13,13,13,.86)'; x.fillRect(0, 0, 512, 112); x.fillStyle = '#c39a52'; x.fillRect(0, 104, 512, 8);
     x.fillStyle = '#edeee6'; x.font = '600 44px Archivo, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(texto, 256, 52);
     const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true, sizeAttenuation: false }));
-    const k = (ancho || 26) / 26 * 0.13; s.scale.set(k, k * 112 / 512, 1); s.position.set(u, y, -v); s.renderOrder = 5; grupo.add(s); return s;
+    const k = (ancho || 26) / 26 * 0.13; s.scale.set(k, k * 112 / 512, 1); s.position.set(u, y, -v); s.renderOrder = 5; grupo.add(s); rotulos.push(s); return s;
   }
   rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Oficinas Magno', 88, 78, 10, 30); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
   rotulo(fase1, 'Depósito de riego', 57, 25, 9, 30); rotulo(fase1, 'Salud y rendimiento', 74, 26, 8, 30);
@@ -335,18 +439,23 @@
 
   // ---- cámara: órbita con el dedo o el ratón, y recorrido guiado ----
   const PARADAS = [
-    { n: 'Vista general', p: [-30, 120, 215], t: [112, 0, -6], d: 'Dos parcelas, 39.571 m². La franja roja es la línea de alta tensión: queda libre.' },
-    { n: 'Acceso y flota', p: [22, 11, -112], t: [62, 1, -72], d: 'Entrada por el camino norte. Furgonetas para recoger clientes y coches de alquiler.' },
+    { n: 'Vista general', p: [-30, 120, 215], t: [112, 0, -6], d: 'Dos parcelas, 39.571 m², cerradas por un muro perimetral. La franja roja es la línea de alta tensión: queda libre.' },
+    { n: 'Entrada', p: [93, 3.4, -113], t: [80, 2, -93], d: 'Acceso por el camino norte, con muro perimetral, puerta corredera y rótulo de Magno Football Center.' },
+    { n: 'Aparcamiento', p: [38, 13, -104], t: [62, 1, -72], d: 'Aparcamiento de grava estabilizada con plazas marcadas, arbolado y balizas. Furgonetas de Magno y coches de alquiler.' },
     { n: 'Sede Magno', p: [58, 9, -112], t: [86, 2, -66], d: 'Oficinas de Magno y vestuarios en módulos de madera desmontables, junto al campo.' },
-    { n: 'Gimnasio', p: [88.5, 2.1, -27.2], t: [87.6, 1.5, -47], d: 'Gimnasio de madera y cristal con pista de sprint, racks, bicicletas y máquinas, con vistas al campo.' },
-    { n: 'Recuperación', p: [69.2, 2.2, -39.2], t: [76.5, 0.4, -46.5], d: 'Piscina, vaso de contraste y camillas de fisioterapia.' },
-    { n: 'Salud y rendimiento', p: [56, 8, -14], t: [74, 2, -29], d: 'Fisioterapia, crioterapia, readaptación, sala de análisis y despachos de nutrición, preparación física y psicología.' },
-    { n: 'Zona nórdica', p: [49, 11, -29], t: [61.5, 1, -45], d: 'Saunas de madera, baños fríos y tina caliente al aire libre, entre pinos, como en Suecia y Noruega.' },
-    { n: 'Campo 1', p: [103, 6, -4], t: [160, 0, -58], d: 'Césped natural, 105 × 68 m, divisible en dos de fútbol 7. Cuatro torres de luz móviles.' },
+    { n: 'Oficinas por dentro', p: [93, 1.75, -71], t: [85, 1.2, -80.5], d: 'Recepción, seis puestos de trabajo, sala de reuniones y zona de espera: concierge, villas, coches y marketing.' },
+    { n: 'Gimnasio por dentro', p: [88.5, 2.1, -27.2], t: [87.6, 1.5, -47], d: 'Gimnasio de madera y cristal con pista de sprint, jaulas, bicicletas, cintas y máquinas, con vistas al campo.' },
+    { n: 'Fisioterapia', p: [79.2, 1.75, -26.2], t: [71, 1, -30.5], d: 'Cuatro camillas a la vez, crioterapia de cuerpo entero y readaptación con cinta antigravedad.' },
+    { n: 'Sala de análisis', p: [78.6, 1.75, -20.4], t: [73, 1.5, -15], d: 'Diez plazas ante la pantalla grande para revisar partidos y entrenamientos grabados con cámaras y dron.' },
+    { n: 'Recuperación', p: [69.2, 2.2, -39.2], t: [76.5, 0.4, -46.5], d: 'Piscina y vaso de contraste en un pabellón de madera.' },
+    { n: 'Spa nórdico', p: [51, 7, -33], t: [61.5, 1, -45], d: 'Saunas de madera, baños fríos, tina caliente y fuego al aire libre, entre pinos, como en Suecia y Noruega.' },
+    { n: 'Campo 1', p: [103, 6, -4], t: [160, 0, -58], d: 'Césped natural sobre arena, 105 × 68 m, divisible en dos de fútbol 7. Cuatro torres de luz móviles.' },
+    { n: 'A pie de campo', p: [96.5, 1.8, -54], t: [150, 1.2, -54], d: 'La vista del jugador al salir del vestuario.' },
     { n: 'Grada', p: [150, 5, -52], t: [151, 2, -15], d: 'Grada móvil de 250 plazas en la banda sur.' },
     { n: 'Riego', p: [36, 9, -2], t: [57, 2, -25], d: 'Agua regenerada: toma en el camino oeste, depósito desmontable y bombeo.' },
     { n: 'Línea eléctrica', p: [-14, 46, 96], t: [70, 8, 30], d: 'Bajo la línea no hay campos ni módulos. La anchura de la franja la fija la compañía.' },
-    { n: 'Fase 2', p: [286, 96, 136], t: [158, 0, 14], d: 'Segundo campo en la parcela sur, con sus vestuarios y una segunda grada.', fase: 2 },
+    { n: 'Fase 2', p: [286, 96, 136], t: [158, 0, 14], d: 'Segundo campo en la parcela sur, con sus vestuarios y una segunda grada, dentro del mismo muro.', fase: 2 },
+    { n: 'Campo 2', p: [128, 7, 20], t: [172, 0, 50], d: 'El segundo campo, también de césped natural sobre arena, con vestuarios propios.', fase: 2 },
   ];
   const objetivo = new T.Vector3(), esf = new T.Spherical();
   let animacion = null, auto = true, parada = 0, espera = 0, visible = true;
@@ -393,7 +502,7 @@
     const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camara.aspect = w / h; camara.fov = w < h ? 58 : 42; camara.updateProjectionMatrix(); pintar();
   }
-  function pintar() { renderer.render(escena, camara); }
+  function pintar() { const lejos_ = camara.position.y > 7; rotulos.forEach(r => { r.visible = lejos_; }); renderer.render(escena, camara); }
   let ultimo = 0, corriendo = false;
   const quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function bucle(t) {

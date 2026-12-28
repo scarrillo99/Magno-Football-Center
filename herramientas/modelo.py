@@ -5,7 +5,7 @@ Las fuentes son extractos de buscador: hay que comprobarlas en origen antes de c
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import equipamiento as EQ, invierno as INV, campo as CA
+import equipamiento as EQ, invierno as INV, campo as CA, recinto as RE
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -96,8 +96,8 @@ OBRA1 = [
     ("Jardinería, caminos, iluminación exterior y rotulación", 60000, 100000, 160000, "estimacion", ""),
     ("Grada desmontable de 250 plazas", 46000, 58000, 80000, "grada", "185 €/plaza más preparación"),
     ("Agua regenerada: punto de entrega, depósito, bombeo e ingeniería", 150000, 220000, 330000, "agua", "Punto de entrega 140.000 €, depósito y bombeo 60.000 €, ingeniería 20.000 €"),
-    ("Aparcamiento y viales de zahorra (2.000 m²)", 30000, 44000, 60000, "estimacion", "22 €/m²"),
-    ("Vallado perimetral y redes parabalones", 30000, 46000, 70000, "vallado", "620 m de malla y 150 m de red"),
+    ("Aparcamiento de grava estabilizada y vial de acceso (2.000 m²)", *RE.suma(RE.PARKING), "estimacion", "Desglose partida a partida"),
+    ("Muro perimetral completo, accesos y redes parabalones", *RE.suma(RE.MURO), "estimacion", "774 m de muro; desglose partida a partida"),
     ("Acometida eléctrica y centro de transformación", 40000, 80000, 160000, "electricidad", "Pedir punto de conexión a la distribuidora"),
     ("Saneamiento autónomo, agua potable y redes interiores", 45000, 70000, 110000, "estimacion", ""),
 ]
@@ -124,7 +124,7 @@ EQUIPO2 = [
     ("Equipamiento de vestuarios y maquinaria adicional", 20000, 35000, 60000, "estimacion", ""),
 ]
 PCT = {"honorarios": (0.05, 0.07, 0.10), "icio": (0.045, 0.05, 0.055), "prestacion": (0.01, 0.10, 0.10), "contingencia": (0.08, 0.12, 0.18)}
-ESTUDIOS = {1: (20000, 30000, 45000), 2: (6000, 10000, 15000)}
+ESTUDIOS = {1: tuple(a + b for a, b in zip((20000, 30000, 45000), RE.suma(RE.VISUAL))), 2: (6000, 10000, 15000)}
 FONDO = (100000, 150000, 250000)
 
 MANT1 = [  # un campo, por año
@@ -352,7 +352,7 @@ def excel(c):
 if __name__ == "__main__":
     c = calcular()
     excel(c)
-    salida = dict(c, campo_d=CA.DATOS, invierno=INV.DATOS, servicio=EQ.SERVICIO, equipos=EQ.EQUIPOS, espacios=EQ.ESPACIOS, personal=[(n, k, b, k * b * EQ.SS) for n, k, b in EQ.PERSONAL], obra1=OBRA1, equipo1=EQUIPO1, obra2=OBRA2, equipo2=EQUIPO2, mant1=MANT1, mant2extra=MANT2_EXTRA, recinto_l=RECINTO,
+    salida = dict(c, recinto_d=RE.DATOS, campo_d=CA.DATOS, invierno=INV.DATOS, servicio=EQ.SERVICIO, equipos=EQ.EQUIPOS, espacios=EQ.ESPACIOS, personal=[(n, k, b, k * b * EQ.SS) for n, k, b in EQ.PERSONAL], obra1=OBRA1, equipo1=EQUIPO1, obra2=OBRA2, equipo2=EQUIPO2, mant1=MANT1, mant2extra=MANT2_EXTRA, recinto_l=RECINTO,
                   reposicion=REPOSICION, fuentes=FUENTES, pct=PCT, precio_m2=PRECIO_M2)
     with open(os.path.join(RAIZ, "presentacion", "cifras.js"), "w", encoding="utf8") as f:
         f.write("// Generado por herramientas/modelo.py: no editar a mano.\nwindow.CIFRAS = " + json.dumps(salida, ensure_ascii=False) + ";\n")

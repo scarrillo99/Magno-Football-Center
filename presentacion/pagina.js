@@ -78,6 +78,10 @@
     $('t-torneos').tBodies[0].innerHTML = [['Torneos locales', r => r.locales], ['Torneos con academias visitantes', r => r.visita], ['Ingresos', r => eur(r.ingreso)], ['Costes', r => eur(-r.coste)]].map(f => fila([f[0]].concat(I.torneos.map(r => ({ v: f[1](r) }))))).join('') + fila(['Margen del invierno'].concat(I.torneos.map(r => ({ v: eur(r.margen) }))), 'total') + fila(['Horas de césped consumidas'].concat(I.torneos.map(r => ({ v: n(r.horas_campo) }))));
     const K = C.campo_d, st = i => K.partidas.reduce((a, p) => a + p[i], 0);
     $('t-campo').tBodies[0].innerHTML = K.partidas.map(p => fila([p[0] + (p[5] ? '<small>' + p[5] + '</small>' : ''), p[1], { v: eur(p[2]) }, { v: eur(p[3]) }, { v: eur(p[4]) }])).join('') + fila(['Campo terminado', '', { v: eur(st(2)) }, { v: eur(st(3)) }, { v: eur(st(4)) }], 'total') + fila(['Por metro cuadrado', '', { v: Math.round(st(2) / K.m2) + ' €' }, { v: Math.round(st(3) / K.m2) + ' €' }, { v: Math.round(st(4) / K.m2) + ' €' }]);
+    const R = C.recinto_d, rr = [];
+    R.grupos.forEach(g => { rr.push(fila(['<strong>' + g[0] + '</strong>', '', { v: eur(g[2][0]) }, { v: eur(g[2][1]) }, { v: eur(g[2][2]) }], 'total'));
+      g[1].forEach(p => rr.push(fila([p[0] + (p[5] ? '<small>' + p[5] + '</small>' : ''), p[1], { v: eur(p[2]) }, { v: eur(p[3]) }, { v: eur(p[4]) }]))); });
+    $('t-recinto').tBodies[0].innerHTML = rr.join('');
     const sv = C.servicio; $('t-servicio').tBodies[0].innerHTML = sv.precios.map(p => fila([eur(p[0]) + ' al mes', { v: eur(p[1]) }, { v: p[2] }])).join(''); $('sv-coste').textContent = eur(sv.coste);
     $('r-zonas').innerHTML = zonas.map(z => '<div class="tarjeta"><span class="etq">' + z + '</span><span class="cifra">' + eur(tz(z)) + '</span><p>' + txt[z] + '</p></div>').join('');
     const r = []; zonas.forEach(z => { r.push(fila(['<strong>' + z + '</strong>', '', { v: '' }, { v: '' }, { v: eur(tz(z)) }], 'total'));

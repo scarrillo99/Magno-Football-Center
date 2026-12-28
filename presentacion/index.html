@@ -56,6 +56,7 @@ section{display:flex;flex-direction:column;gap:18px}
 .clave{border-top:3px solid var(--oro);padding-top:10px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .clave b{font-family:var(--titular);font-size:clamp(26px,3.4vw,38px);font-style:italic;font-weight:800;color:var(--oro)}
 .clave span{font-size:14.5px;color:#cfd0c6}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:14px 0 26px}.galeria figure{margin:0}.galeria img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--linea)}.galeria figcaption{font-size:13px;color:#cfd0c6;padding-top:6px}
 .rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .rejilla>*{min-width:0}
 .tarjeta{background:var(--panel);border:1px solid var(--linea);padding:18px;display:flex;flex-direction:column;gap:8px}
@@ -119,15 +120,15 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
 
 <div class="caja">
 <nav class="indice" aria-label="Capítulos">
-  <a href="#claves">Cifras clave</a><a href="#magno">Magno Marbella</a><a href="#recinto">El recinto</a><a href="#rendimiento">Alto rendimiento</a><a href="#invierno">Invierno</a><a href="#terreno">Terreno</a><a href="#agua">Agua</a><a href="#campo">El campo</a><a href="#inversion">Inversión</a><a href="#mantenimiento">Mantenimiento</a><a href="#caja">Caja e IVA</a><a href="#viabilidad">Viabilidad</a><a href="#calendario">Calendario</a><a href="#riesgos">Riesgos</a><a href="#propuesta">Propuesta</a><a href="#fuentes">Fuentes</a>
+  <a href="#claves">Cifras clave</a><a href="#magno">Magno Marbella</a><a href="#vistas">Vistas</a><a href="#recinto">El recinto</a><a href="#rendimiento">Alto rendimiento</a><a href="#invierno">Invierno</a><a href="#terreno">Terreno</a><a href="#agua">Agua</a><a href="#campo">El campo</a><a href="#inversion">Inversión</a><a href="#mantenimiento">Mantenimiento</a><a href="#caja">Caja e IVA</a><a href="#viabilidad">Viabilidad</a><a href="#calendario">Calendario</a><a href="#riesgos">Riesgos</a><a href="#propuesta">Propuesta</a><a href="#fuentes">Fuentes</a>
 </nav>
 <main>
 
 <section id="claves">
   <div class="claves">
     <div class="clave"><b class="num">39.571 m²</b><span>de suelo en propiedad, en dos parcelas</span></div>
-    <div class="clave"><b class="num" id="k-total">10,19 M€</b><span>inversión de la fase 1: suelo, un campo y la sede</span></div>
-    <div class="clave"><b class="num" id="k-suelo">42 %</b><span>de esa inversión es suelo, que queda como activo</span></div>
+    <div class="clave"><b class="num" id="k-total">10,49 M€</b><span>inversión de la fase 1: suelo, un campo y la sede</span></div>
+    <div class="clave"><b class="num" id="k-suelo">41 %</b><span>de esa inversión es suelo, que queda como activo</span></div>
     <div class="clave"><b class="num" id="k-anual">438.000 €</b><span>cuesta al año mantener el recinto abierto</span></div>
   </div>
   <p class="nota">Importes sin IVA. Los costes de obra son estimaciones apoyadas en licitaciones y precios publicados; ninguno es todavía un presupuesto de contratista.</p>
@@ -152,6 +153,33 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
     <li><strong>Gimnasio</strong> de madera y cristal con vistas al campo, y vestuarios de equipo.</li>
     <li><strong>Recuperación al estilo nórdico:</strong> piscina, contraste, saunas de madera y baños fríos al aire libre, como en Suecia y Noruega.</li>
   </ul>
+</section>
+
+<section id="vistas">
+  <p class="antetitulo">El centro terminado</p>
+  <h2>Así queda el centro, fase a fase</h2>
+  <p class="entrada">Vistas del modelo 3D del recinto, construido a escala sobre el plano real de las dos parcelas. El recorrido de arriba permite entrar en cada edificio.</p>
+  <h3>Fase 1 · un campo y la sede</h3>
+  <div class="galeria">
+    <figure><img src="vistas/general.jpg" alt="Vista general de la fase 1 con el campo, los módulos y el muro perimetral" loading="lazy"><figcaption>El recinto completo, con muro perimetral</figcaption></figure>
+    <figure><img src="vistas/entrada.jpg" alt="Entrada al centro por el camino norte" loading="lazy"><figcaption>Entrada por el camino norte</figcaption></figure>
+    <figure><img src="vistas/aparcamiento.jpg" alt="Aparcamiento con la flota de Magno" loading="lazy"><figcaption>Aparcamiento y flota</figcaption></figure>
+    <figure><img src="vistas/campo1.jpg" alt="Campo 1 de césped natural" loading="lazy"><figcaption>Campo 1, césped natural sobre arena</figcaption></figure>
+    <figure><img src="vistas/oficinas.jpg" alt="Interior de las oficinas de Magno" loading="lazy"><figcaption>Oficinas de Magno</figcaption></figure>
+    <figure><img src="vistas/gimnasio.jpg" alt="Interior del gimnasio" loading="lazy"><figcaption>Gimnasio de madera y cristal</figcaption></figure>
+    <figure><img src="vistas/fisioterapia.jpg" alt="Sala de fisioterapia con cuatro camillas" loading="lazy"><figcaption>Fisioterapia y crioterapia</figcaption></figure>
+    <figure><img src="vistas/analisis.jpg" alt="Sala de análisis de rendimiento" loading="lazy"><figcaption>Sala de análisis</figcaption></figure>
+    <figure><img src="vistas/spa.jpg" alt="Zona nórdica con saunas y baños fríos entre pinos" loading="lazy"><figcaption>Spa nórdico al aire libre</figcaption></figure>
+  </div>
+  <h3>Fase 2 · dos campos</h3>
+  <div class="galeria">
+    <figure><img src="vistas/fase2.jpg" alt="Vista general de la fase 2 con dos campos" loading="lazy"><figcaption>Dos campos dentro del mismo muro</figcaption></figure>
+    <figure><img src="vistas/campo2.jpg" alt="Campo 2 en la parcela sur" loading="lazy"><figcaption>Campo 2 y sus vestuarios</figcaption></figure>
+  </div>
+  <p class="nota">Son vistas de un modelo 3D de volúmenes, no fotografías ni imágenes fotorrealistas: sirven para entender la implantación y la escala. Las imágenes fotorrealistas de estudio y el vídeo están presupuestados aparte.</p>
+  <h3>Lo que cuesta, partida a partida</h3>
+  <div class="tabla"><table id="t-recinto"><thead><tr><th>Partida</th><th>Medición</th><th class="d">Bajo</th><th class="d">Base</th><th class="d">Alto</th></tr></thead><tbody></tbody></table></div>
+  <p class="aviso">Un muro de obra es una construcción fija. En suelo rústico el cerramiento opaco suele estar limitado y hay que confirmarlo en el informe urbanístico antes de contratarlo; la alternativa es malla con seto, a unos 45 € por metro. Por eso el muro va presupuestado en paneles prefabricados.</p>
 </section>
 
 <section id="recinto">
@@ -326,7 +354,7 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
   <p class="entrada">El promotor es el primer inversor y aporta 100.000 €. El resto entra en tres tramos, cada uno con su condición.</p>
   <div class="tabla"><table id="t-tramos"><thead><tr><th>Tramo</th><th class="d">Importe</th><th>Para qué</th><th>Condición de desembolso</th></tr></thead><tbody></tbody></table></div>
   <ul>
-    <li><strong>Garantía.</strong> El suelo se compra a nombre de la sociedad del proyecto: el 42 % de la inversión queda en un activo inmobiliario.</li>
+    <li><strong>Garantía.</strong> El suelo se compra a nombre de la sociedad del proyecto: el 41 % de la inversión queda en un activo inmobiliario.</li>
     <li><strong>Todo dentro.</strong> Los ingresos del recinto y las comisiones del concierge quedan en la misma sociedad.</li>
     <li><strong>Estructura.</strong> Reparto y retorno preferente, a negociar con cada inversor y a revisar con abogado y asesor fiscal.</li>
   </ul>
