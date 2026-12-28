@@ -87,6 +87,7 @@ IVA = 0.21
 OBRA1 = [
     ("Campo de fútbol 11 de césped natural sobre perfil de arena, con drenaje y riego", CA.CAMPO[0], CA.CAMPO[1], CA.CAMPO[2], "campo", "Desglose partida a partida"),
     ("Movimiento de tierras y taludes de una plataforma", 70000, 120000, 220000, "tierras", "Pendiente de topográfico"),
+    ("Campo de fútbol 7 de césped natural de 50 × 30 m: perfil de arena, drenaje, riego, tierras, dos torres LED móviles y redes", 109771, 169563, 256796, "campo", "Desglose en f7.py"),
     ("Cuatro torres de luz LED móviles", 50000, 80000, 120000, "torres", "Alternativa: alquiler por temporada"),
     ("Módulos de madera de alta calidad: oficinas de Magno y vestuarios (372 m²)", 409000, 558000, 744000, "madera", "1.100 / 1.500 / 2.000 €/m² instalado"),
     ("Gimnasio modular de madera y cristal con pista de sprint (300 m²)", 390000, 540000, 720000, "madera", "1.300 / 1.800 / 2.400 €/m²"),
@@ -140,6 +141,8 @@ MANT1 = [  # un campo, por año
     ("Energía de bombeo", 1000, "estimacion"),
     ("Combustible y reparación de maquinaria", 6000, "estimacion"),
     ("Marcaje, porterías y redes", 2000, "estimacion"),
+    ("Fútbol 7: abonos, arena, resiembra, renovación y agua (1.814 m³)", 6415, "mant"),
+    ("Fútbol 7: una quinta parte de un peón de jardinería", 5780, "salario"),
 ]
 MANT2_EXTRA = [
     ("Segundo peón de jardinería a jornada completa", 28900, "salario"),
@@ -160,6 +163,7 @@ REPOSICION = [  # (elemento, coste, vida en años, fuente)
     ("Electrónica de riego y bombeo", 30000, 15, "estimacion"),
     ("Maquinaria de césped", 110000, 10, "maquinaria"),
     ("Torres de luz LED", 80000, 10, "torres"),
+    ("Resiembra del fútbol 7 y sus dos torres LED", 72400, 10, "resiembra"),
     ("Equipamiento de gimnasio, fisioterapia, readaptación y análisis", EQ.total(), 10, "equipos"),
     ("Depuración y climatización de las piscinas", 120000, 15, "nivel"),
     ("Renovación interior de módulos y tratamiento de la madera", 100000, 10, "madera"),

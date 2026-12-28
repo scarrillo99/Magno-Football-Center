@@ -35,46 +35,16 @@ def coste(o):
     anual = mat + peon + repo
     return dict(filas=filas, obra=obra, inversion=inv, materiales=mat, agua_m3=agua_m3, peon=peon, repo=repo, anual=anual)
 
-def calcular():
-    c, f = coste(CALENT), coste(F7)
-    v = V.calcular(); act = M.calcular()
-    capV, capA = v["capital"]["viable"], v["capital"]["actual"]
-    r = dict(calent=c, f7=f, libre=LIBRE_SUR, libre2=LIBRE_SIN_GRADA, necesario=NECESARIO,
-             horas_gastos=f["anual"] / TARIFA_F7, horas_retorno=(f["anual"] + 0.08 * f["inversion"][1]) / TARIFA_F7, techo=CAPACIDAD * TARIFA_F7,
-             viable=dict(inv=capV + c["inversion"][1], fijo=v["fijo"][0] + c["anual"], antes=capV, fijo_antes=v["fijo"][0]),
-             actual=dict(inv=capA + f["inversion"][1], coste=act["coste_anual"] + f["anual"], antes=capA, coste_antes=act["coste_anual"]),
-             viable_f7=dict(suelo=v["fase2"]["suelo"], inv=capV + v["fase2"]["suelo"] + f["inversion"][1]))
-    return r
-
-def tablas(r):
-    e = lambda x: f"{x:,.0f}".replace(",", ".").replace("-", "−") + " €"; n = lambda x: f"{x:,.0f}".replace(",", ".")
-    T = {}
-    for k, o in (("f7_coste", r["f7"]), ("f7_calent", r["calent"])):
-        T[k] = (["Partida", "Medición", "Bajo", "Base", "Alto"], [[x[0], x[1], e(x[2]), e(x[3]), e(x[4])] for x in o["filas"]] +
-                [["**Con honorarios, tributos y contingencia**", ""] + ["**" + e(x) + "**" for x in o["inversion"]]])
-    f, c = r["f7"], r["calent"]
-    T["f7_anual"] = (["Coste anual", "Fútbol 7 de 50 × 30 m", "Zona de calentamiento"], [
-        ["Abonos, arena, resiembra, renovación y agua", e(f["materiales"]), e(c["materiales"])],
-        ["Agua regenerada adicional", n(f["agua_m3"]) + " m³", n(c["agua_m3"]) + " m³"],
-        ["Jardinería: parte de un peón", e(f["peon"]), "La asume el equipo del campo 1"],
-        ["Reserva de reposición", e(f["repo"]), e(c["repo"])],
-        ["**Total al año**", "**" + e(f["anual"]) + "**", "**" + e(c["anual"]) + "**"]])
-    T["f7_efecto"] = (["", "Versión viable, una parcela", "Versión actual, dos parcelas"], [
-        ["Qué cabe en la primera fase", "Zona de calentamiento de 60 × 12 m", "Fútbol 7 de 50 × 30 m en la parcela sur"],
-        ["Inversión añadida", e(c["inversion"][1]), e(f["inversion"][1])],
-        ["Inversión de la fase 1", e(r["viable"]["antes"]) + " → " + e(r["viable"]["inv"]), e(r["actual"]["antes"]) + " → " + e(r["actual"]["inv"])],
-        ["Coste anual añadido", e(c["anual"]), e(f["anual"])],
-        ["Ingreso por alquiler", "Ninguno: no es un campo alquilable", "350 € la hora, tarifa de Marbella Football Center"],
-        ["Horas al año para cubrir su coste", "", n(r["horas_gastos"]) + " h"],
-        ["Horas al año para cubrirlo y dar el 8 %", "", n(r["horas_retorno"]) + " h"],
-        ["Techo de ingreso: 700 horas", "", e(r["techo"])]])
+def tablas():
+    e = lambda x: f"{x:,.0f}".replace(",", ".").replace("-", "−") + " €"; n = lambda x: f"{x:,.0f}".replace(",", "."); f = coste(F7); T = {}
+    T["f7_coste"] = (["Partida", "Medición", "Bajo", "Base", "Alto"], [[x[0], x[1], e(x[2]), e(x[3]), e(x[4])] for x in f["filas"][:-1]] +
+                     [["**Obra del fútbol 7, sumada a la fase 1**", ""] + ["**" + e(x) + "**" for x in f["obra"]]])
+    T["f7_anual"] = (["Coste anual del fútbol 7", "Importe"], [["Abonos, arena, resiembra, renovación y agua", e(f["materiales"])], ["Agua regenerada adicional", n(f["agua_m3"]) + " m³"],
+        ["Jardinería: una quinta parte de un peón", e(f["peon"])], ["Reserva de reposición", e(f["repo"])], ["**Total al año, sumado a los gastos del centro**", "**" + e(f["anual"]) + "**"]])
     return T
 
 if __name__ == "__main__":
-    r = calcular(); T = tablas(r); e = lambda x: f"{x:,.0f}".replace(",", ".")
+    T = tablas()
     with open(os.path.join(M.RAIZ, "presentacion", "f7_tablas.js"), "w", encoding="utf8") as fh:
         fh.write("window.F7_T = " + json.dumps({k: V.html(v) for k, v in T.items()}, ensure_ascii=False) + ";\n")
-    if len(sys.argv) > 1:
-        with open(sys.argv[1], "w", encoding="utf8") as fh: fh.write("\n\n".join(f"<<{k}>>\n" + V.md(v) for k, v in T.items()))
-    for k in ("calent", "f7"): print(k, [e(x) for x in r[k]["obra"]], [e(x) for x in r[k]["inversion"]], {a: e(r[k][a]) for a in ("materiales", "agua_m3", "peon", "repo", "anual")})
-    print("horas", e(r["horas_gastos"]), e(r["horas_retorno"]), "viable", {a: e(b) for a, b in r["viable"].items()}, "actual", {a: e(b) for a, b in r["actual"].items()}, "viable+sur", {a: e(b) for a, b in r["viable_f7"].items()})
+    print(coste(F7)["obra"], coste(F7)["anual"])
