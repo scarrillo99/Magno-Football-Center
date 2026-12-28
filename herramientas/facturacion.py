@@ -39,7 +39,19 @@ EST = sum(x[2] for x in ESTANCIA)
 # ---- líneas sin dato real: supuestos ----
 ABONADOS = {0: 0, 1: 10, 2: 20, 3: 30, 4: 40, 5: 50}; CUOTA, COSTE_AB = V.CUOTA, V.AUTONOMO_ABONADO
 ESC_INV = {1: 0, 2: 0, 3: 1, 4: 1, 5: 1}
-SALUD_SES, SALUD_PRECIO, COCHE_PARTE, COCHE_COM = 4, 60, 0.20, 300
+COCHE_PARTE, COCHE_COM = 0.20, 300
+# servicios sueltos: (servicio, precio decidido por Samuel, usos por jugador y año: supuesto, coste directo como parte del precio: supuesto, quién lo presta)
+COSTE_DIR = 0.50                                # parte del precio que cobra el profesional por sesión cuando no es plantilla; no consta
+SERVICIOS = [("Tratamiento de fisioterapia en el centro", 120, 3, 0.0, "Fisioterapeuta de plantilla: su sueldo está en gastos fijos"),
+             ("Fisioterapia a domicilio del jugador", 185, 0.5, 25 / 185, "Fisioterapeuta de plantilla; 25 € de desplazamiento, supuesto"),
+             ("Sesión de nutrición", 120, 1, None, "Nutricionista por sesión: coste por confirmar"),
+             ("Sesión de psicología", 120, 0.5, None, "Psicólogo por sesión: coste por confirmar"),
+             ("Videoanálisis individualizado con el jugador", 190, 1, None, "Analista externo, por ejemplo Rafa Morales: coste por confirmar")]
+# paquetes sin precio fijado: (paquete, referencia a precio suelto, rango propuesto al mes)
+PAQ_MES = 500                                   # supuesto central del modelo: € al mes por abonado a un paquete
+PAQUETES = [("Plan de tres meses de nutrición o psicología, una sesión por semana", "12 sesiones a 120 €: 1.440 €", (1080, 1300), "360 a 430 € al mes: un 10 a 25 % menos que suelto"),
+            ("Plan de tres meses de nutrición y psicología juntas", "24 sesiones a 120 €: 2.880 €", (1950, 2450), "650 a 820 € al mes: un 15 a 30 % menos que suelto"),
+            ("Análisis de rendimiento, tres o cuatro videollamadas al mes", "3 a 4 sesiones a 190 €: 570 a 760 € al mes", (480, 650), "480 a 650 € al mes: un 15 % menos que suelto")]
 VENTA, EVENTO, EVENTO_MARGEN = 125000, 56000, 0.60
 # ---- capacidad ----
 CAP_ANO, CAP_MES = 700, 90                      # horas de uso de campo entero que admite el césped natural al año y en un mes punta
@@ -51,12 +63,12 @@ CUPO = {c: min(REALISTA[c] * TURNOS_R * DIAS_R, CAP_MES / DESG[c]) for c in ("F1
 def unidades(a): return 1 + sum(RAMPA[min(a - e, 2)] for e in ENTRADA if a >= e)
 def reparte(total, meses=None): return [total * e for e in ESTAC] if meses is None else [total / len(meses) if i in meses else 0 for i in range(12)]
 
-def ano(a, solo=False, clubes_extra=0, ses_u=SES_U, f11=F11, extra_jug=0):
+def ano(a, solo=False, clubes_extra=0, ses_u=SES_U, f11=F11, extra_jug=0, coste_dir=COSTE_DIR, paq=PAQ_MES, ab_extra=0):
     u = 1 if solo else unidades(a); n = u - 1; e = ESC_INV[a]; can, tor = INV.RES_C[e], INV.RES_T[e]; INVIERNO = (0, 1, 2, 9, 10, 11)
     e26 = [x / sum(REAL[2026]) for x in REAL[2026]]; r26 = lambda t: [t * x for x in e26]           # la base real se reparte como se facturó en 2026
     sn = reparte(ses_u * n); cl = [0] * 12 if solo else [CLUBES[a].get(i, 0) for i in range(12)]
     if clubes_extra: cl[1 if clubes_extra > 0 else 0] += clubes_extra
-    est = EST + H_F11 * (f11 - F11); abm = [ABONADOS[a - 1] + (ABONADOS[a] - ABONADOS[a - 1]) * (i + 1) / 12 for i in range(12)]
+    est = EST + H_F11 * (f11 - F11); abm = [ABONADOS[a - 1] + (ABONADOS[a] - ABONADOS[a - 1]) * (i + 1) / 12 + ab_extra for i in range(12)]
     z = [0] * 12
     # (línea, bloque, facturación mensual, margen mensual)
     L = [("Campo, facturado en 2026", "base", r26(R26["Campo"]), r26(R26["Campo"])),
@@ -72,10 +84,10 @@ def ano(a, solo=False, clubes_extra=0, ses_u=SES_U, f11=F11, extra_jug=0):
          ("Clubes: estancias con fútbol 11 a 1.440 €", "otras", [k * est for k in cl], [k * (est - COSTE_DIRECTO) for k in cl]),
          ("Alquiler pelado de fútbol 11 y fútbol 7", "otras", z, z)]
     if not solo:
-        L += [("Servicio a distancia anual", "otras", [k * CUOTA for k in abm], [k * (CUOTA - COSTE_AB) for k in abm]),
+        L += [(f"{nom}, {pr} €", "otras", reparte(JUG_U * u * q * pr), reparte(JUG_U * u * q * pr * (1 - (coste_dir if cd is None else cd)))) for nom, pr, q, cd, _ in SERVICIOS]
+        L += [("Paquetes a distancia de nutrición, psicología y análisis: precio sin fijar", "otras", [k * paq for k in abm], [k * paq * (1 - coste_dir) for k in abm]),
               ("Cantera en grupos", "otras", reparte(can["ingreso"], INVIERNO), reparte(can["margen"], INVIERNO)),
               ("Torneos de invierno", "otras", reparte(tor["ingreso"], (10, 11)), reparte(tor["margen"], (10, 11))),
-              ("Fisioterapia, readaptación y análisis", "otras", reparte(JUG_U * u * SALUD_SES * SALUD_PRECIO), reparte(JUG_U * u * SALUD_SES * SALUD_PRECIO * 0.9)),
               ("Coches: comisiones", "otras", reparte(JUG_U * u * COCHE_PARTE * COCHE_COM), reparte(JUG_U * u * COCHE_PARTE * COCHE_COM))]
     lin = [dict(nombre=k, bloque=b, fact=f, margen=m) for k, b, f, m in L]
     # desgaste del césped: las horas reales de Samuel (154 h en medias de fútbol 7) y las sesiones de las personas nuevas
@@ -110,13 +122,18 @@ def calcular():
                 ("Cada persona nueva vende 152 sesiones: los euros de campo y entrenador de 2026", d(ses_u=152)),
                 ("Un jugador extra en cada sesión, a 50 €", d(extra_jug=EXTRA)), ("Un jugador extra en cada sesión, a 60 € con el 20 % Magno", d(extra_jug=EXTRA * (1 + MAGNO))),
                 ("Clubes con un 25 % de descuento en el fútbol 11", d(f11=F11 * 0.75)),
+                ("Paquete a distancia a 400 € al mes en vez de 500 €", d(paq=400)), ("Paquete a distancia a 650 € al mes", d(paq=650)), ("Diez abonados más a paquetes", d(ab_extra=10)),
+                ("Nutricionista, psicólogo y analista cobran el 30 % del precio en vez del 50 %", d(coste_dir=0.30)), ("Cobran el 70 % del precio", d(coste_dir=0.70)),
                 ("100 horas más de alquiler pelado de fútbol 11 a 1.440 €", 100 * F11 * (1 - VARIABLE)), ("100 horas más de alquiler pelado de fútbol 7 a 350 €", 100 * F7_PELADO * (1 - VARIABLE)),
                 ("Las tres personas sin fijo, con un 30 % de su margen", (min(a, 3)) * FIJO_PERSONA - (0.30 - VARIABLE) * B[a - 1]["Mg"]["equipo"]),
                 ("Las tres personas con 36.000 € brutos de fijo", -(min(a, 3)) * 12000 * ES.SS),
                 ("Una compraventa de propiedad", VENTA * (1 - VARIABLE)), ("Otro evento como el de Anthony Joshua de 2026", EVENTO * EVENTO_MARGEN * (1 - VARIABLE))]
     y5 = B[4]; nec = fijo_b[4] / (1 - VARIABLE); gap = max(0, nec - NB[4]["m3"])
     tope_ind = sum(CUPO.values()) / max(ESTAC)                  # sesiones al año si junio se llena y el resto sigue la estacionalidad real
-    eq = dict(nec=nec, gap=gap, ses=nec / (SESION - S_COSTE), h11=nec / F11, est=nec / (EST - COSTE_DIRECTO), tope_ind=tope_ind, tope_margen=tope_ind * (SESION - S_COSTE),
+    abm5 = (ABONADOS[4] + ABONADOS[5]) / 2 + 2.5 / 6    # abonados medios del año 5
+    paq_nec = PAQ_MES + gap / (sum(ABONADOS[4] + (ABONADOS[5] - ABONADOS[4]) * (i + 1) / 12 for i in range(12)) * (1 - COSTE_DIR))
+    sobra = NB[4]["m3"] - nec; abmes = sum(ABONADOS[4] + (ABONADOS[5] - ABONADOS[4]) * (i + 1) / 12 for i in range(12))
+    eq = dict(sobra=sobra, paq_min=PAQ_MES - sobra / (abmes * (1 - COSTE_DIR)), est_min=sobra / (EST - COSTE_DIRECTO), paq_nec=paq_nec, ab_nec=gap / (PAQ_MES * (1 - COSTE_DIR) * 12), nec=nec, gap=gap, ses=nec / (SESION - S_COSTE), h11=nec / F11, est=nec / (EST - COSTE_DIRECTO), tope_ind=tope_ind, tope_margen=tope_ind * (SESION - S_COSTE),
               gap_h11=gap / F11, gap_ses=gap / (SESION - S_COSTE), gap_est=gap / (EST - COSTE_DIRECTO), h11_libre=CAP_ANO - sum(y5["h11"]), nec_a=fijo_a, ses_a=fijo_a / (SESION - S_COSTE))
     return dict(A=A, ra=ra, B=B, NB=NB, fijo_a=fijo_a, fijo_b=fijo_b, caja=caja, sens={a: sens(a) for a in (1, 3, 5)}, eq=eq, v=v)
 
@@ -184,13 +201,20 @@ def tablas(c):
         ["Si se cubriera solo con sesiones individuales", n(q["ses"]) + " sesiones al año", f"No cabe: con la estacionalidad real, llenar junio da {n(q['tope_ind'])} sesiones al año y {e(q['tope_margen'])} de margen"],
         ["Si se cubriera solo con fútbol 11 a 1.440 € la hora", n(q["h11"]) + " horas al año", "Pasa de las 700 horas que admite el césped" if q["h11"] > CAP_ANO else "Cabe en las 700 horas que admite el césped, casi lleno"],
         ["Si se cubriera solo con estancias de club", n(q["est"]) + " estancias al año", "20 semanas de ventana: 20 con campo en exclusiva, 40 por turnos"],
-        ["**Lo que falta sobre el plan**", "**" + e(q["gap"]) + " de margen**", ""],
-        ["Equivale a horas de fútbol 11 a 1.440 €", n(q["gap_h11"]) + " horas más", f"Quedan {n(q['h11_libre'])} horas libres de fútbol 11 en el año 5"],
-        ["O a estancias de club", (n(q["gap_est"]) + " estancias más").replace("1 estancias", "1 estancia"), "Sobre las 14 del plan"], ["O a sesiones individuales", n(q["gap_ses"]) + " sesiones más", f"Sobre las {n(sum(y['sn']))} de las personas nuevas"],
+        *([["**Lo que sobra sobre el plan**", "**" + e(q["sobra"]) + " de margen**", "Es el colchón: todo él son estimaciones"],
+           ["Equivale a estancias de club", f"{q['est_min']:.1f}".replace(".", ",") + " estancias", "Con 12 estancias en vez de 14 ya no cubre"],
+           ["O al precio medio del paquete a distancia", "Mínimo de " + e(q["paq_min"]) + " al mes con los abonados del plan", "Por debajo de ese precio medio el año 5 no cubre"],
+           ["O a horas de fútbol 11 a 1.440 €", n(q["sobra"] / F11) + " horas", f"Quedan {n(q['h11_libre'])} horas libres de fútbol 11 en el año 5"]] if q["gap"] == 0 else
+          [["**Lo que falta sobre el plan**", "**" + e(q["gap"]) + " de margen**", ""], ["Equivale a horas de fútbol 11 a 1.440 €", n(q["gap_h11"]) + " horas más", f"Quedan {n(q['h11_libre'])} horas libres de fútbol 11 en el año 5"],
+           ["O al precio del paquete a distancia", e(q["paq_nec"]) + " al mes con los abonados del plan", "En vez de los 500 € supuestos"]]),
         ["Samuel solo: sesiones para cubrir los gastos del centro", n(q["ses_a"]) + " sesiones al año", f"En 2026 vendió el equivalente a {SES_U}"]])
     T["fa_sens"] = (["Si cambia una cosa, el resultado del año cambia en", "Año 1", "Año 3", "Año 5"], [[s[0], *[("+" if c["sens"][a][i][1] > 0 else "") + e(c["sens"][a][i][1]) for a in (1, 3, 5)]] for i, s in enumerate(c["sens"][1])])
     T["cl_estancia"] = (["Una estancia de club: 7 días, 6 noches, 35 personas", "Cómo se calcula", "Facturación"], [[a, b, e(v)] for a, b, v in ESTANCIA] +
                         [["**Facturación por estancia**", "", "**" + e(EST) + "**"], ["Coste directo: limpieza, lavandería y refuerzo", "Supuesto", e(-COSTE_DIRECTO)], ["**Margen por estancia**", "", "**" + e(EST - COSTE_DIRECTO) + "**"]])
+    e2b = lambda x: e2(x)
+    T["pr_servicios"] = (["Servicio", "Precio sin IVA", "Con IVA", "Coste directo", "Margen por sesión", "Usos por jugador y año, supuesto"],
+                         [[nom, e(pr) if pr != 185 else "180 a 190 €", e2b(pr * 1.21) if pr != 185 else "217,80 a 229,90 €", quien, e(pr * (1 - (COSTE_DIR if cd is None else cd))) + (", con el 50 % supuesto" if cd is None else ""), str(q).replace(".", ",")] for nom, pr, q, cd, quien in SERVICIOS])
+    T["pr_paquetes"] = (["Paquete, precio sin fijar", "A precio suelto", "Rango propuesto", "Al mes"], [[a, b, f"{n(r[0])} a {n(r[1])} €" + (" los tres meses" if r[0] > 700 else " al mes"), d_] for a, b, r, d_ in PAQUETES])
     T["cl_capacidad"] = (["Clubes a la vez en el centro", "Recomendado, con campo en exclusiva", "Máximo, por turnos de mañana y tarde", "Estancias al año en las 20 semanas de ventana"],
                          [["Fase 1: un fútbol 11 y el fútbol 7", "1 club", "2 clubes", "20 a 40"], ["Fase 2: dos fútbol 11 y el fútbol 7", "2 clubes", "4 clubes", "40 a 80"]])
     T["fa_supuestos"] = (["Línea", "Qué es", "De dónde sale"], [
@@ -201,9 +225,11 @@ def tablas(c):
         ["Estacionalidad", "Dato real", "Reparto por meses de lo facturado en 2025 y 2026: junio, el 45 %"],
         ["Clubes", "Supuesto", "Ninguna estancia firmada hoy; 2, 4, 7, 10 y 14 al año"],
         ["Alquiler pelado de fútbol 11 y fútbol 7", "Sin dato", "No se supone ninguna hora; solo en sensibilidad"],
-        ["Servicio a distancia", "Supuesto", "500 € al mes; 10 abonados más cada año; 150 € al mes de coste por abonado"],
+        ["Precio de fisioterapia, nutrición, psicología y videoanálisis", "Decisión de Samuel", "120 €, 180 a 190 € a domicilio, 120 €, 120 € y 190 € por sesión, sin IVA"],
+        ["Cuántos servicios compra cada jugador", "Supuesto", "70 jugadores por persona; por jugador y año, 3 fisioterapias en el centro, media a domicilio, 1 de nutrición, media de psicología y 1 videoanálisis"],
+        ["Coste directo de nutricionista, psicólogo y analista", "No consta", "Se supone el 50 % del precio; el fisioterapeuta es de plantilla y está en gastos fijos"],
+        ["Paquetes a distancia", "Precio sin fijar", "Supuesto de 500 € al mes por abonado y 10 abonados más cada año; hoy, ninguno"],
         ["Cantera y torneos de invierno", "Supuesto", "Modelo de invierno: escenario prudente los años 1 y 2, base después"],
-        ["Fisioterapia, readaptación y análisis", "Supuesto", "70 jugadores por persona, 4 sesiones a 60 €; precio por confirmar"],
         ["Coches", "Supuesto", "20 % de los jugadores, 300 € de comisión"], ["Compraventa y eventos", "Sin dato", "Fuera del plan; solo en sensibilidad"],
         ["Spa", "Decisión de Samuel", "Incluido en el acceso al gimnasio: no se cobra ni se cuenta aparte"]])
     return T
