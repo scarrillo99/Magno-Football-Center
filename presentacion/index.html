@@ -105,6 +105,8 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
   <canvas id="escena" aria-label="Recorrido 3D del recinto. Arrastra para girar."></canvas>
   <img class="alt" src="aerea.jpg" alt="Foto aérea de las dos parcelas del proyecto">
   <div class="mandos">
+    <button type="button" data-version="completa" aria-pressed="true">Completa</button>
+    <button type="button" data-version="viable" aria-pressed="false">Viable</button>
     <button type="button" data-fase="1" aria-pressed="true">Fase 1</button>
     <button type="button" data-fase="2" aria-pressed="false">Fase 2</button>
     <button type="button" id="acercar" aria-label="Acercar">+</button>
@@ -120,7 +122,7 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
 
 <div class="caja">
 <nav class="indice" aria-label="Capítulos">
-  <a href="#claves">Cifras clave</a><a href="#magno">Magno Marbella</a><a href="#vistas">Vistas</a><a href="#recinto">El recinto</a><a href="#rendimiento">Alto rendimiento</a><a href="#invierno">Invierno</a><a href="#terreno">Terreno</a><a href="#agua">Agua</a><a href="#campo">El campo</a><a href="#inversion">Inversión</a><a href="#mantenimiento">Mantenimiento</a><a href="#caja">Caja e IVA</a><a href="#viabilidad">Viabilidad</a><a href="#calendario">Calendario</a><a href="#riesgos">Riesgos</a><a href="#propuesta">Propuesta</a><a href="#fuentes">Fuentes</a>
+  <a href="#claves">Cifras clave</a><a href="#magno">Magno Marbella</a><a href="#viable">Versión viable</a><a href="#vistas">Vistas</a><a href="#recinto">El recinto</a><a href="#rendimiento">Alto rendimiento</a><a href="#invierno">Invierno</a><a href="#terreno">Terreno</a><a href="#agua">Agua</a><a href="#campo">El campo</a><a href="#inversion">Inversión</a><a href="#mantenimiento">Mantenimiento</a><a href="#caja">Caja e IVA</a><a href="#viabilidad">Viabilidad</a><a href="#calendario">Calendario</a><a href="#riesgos">Riesgos</a><a href="#propuesta">Propuesta</a><a href="#fuentes">Fuentes</a>
 </nav>
 <main>
 
@@ -155,6 +157,42 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
   </ul>
 </section>
 
+<section id="viable">
+  <p class="antetitulo">Dos versiones del mismo centro</p>
+  <h2>Versión viable frente a versión actual</h2>
+  <p class="entrada">Con los recortes aprobados, la fase 1 baja de 10,49 M€ a 7,19 M€ y los gastos fijos del primer año de 1,13 M€ a 0,71 M€. No llega al objetivo de 6 a 6,5 M€: para quedarse en 6,49 M€ hacen falta cuatro palancas más, que están por decidir.</p>
+  <div class="tabla"><table id="v-comparativa"></table></div>
+  <p class="nota">Resultado antes de retribuir el capital. Los tres escenarios de margen son los mismos en las dos versiones y son hipótesis, no previsión: 401.410 €, 761.235 € y 1.377.040 € al año. Como referencia real, Magno facturó 81.239 € en 2025 y 110.919 € en 2026.</p>
+  <h3>Qué cambia en la versión viable</h3>
+  <ul>
+    <li><strong>Terreno.</strong> Se compra solo la parcela norte, donde cabe toda la fase 1, y se firma una opción de compra sobre la sur, condicionada a permisos y agua.</li>
+    <li><strong>Se mantiene.</strong> Campo de césped natural sobre arena, gimnasio de última generación, fisioterapia con cuatro camillas, spa nórdico, cámaras y dron, y módulos de madera de calidad.</li>
+    <li><strong>Pasa a etapa posterior.</strong> Piscina y vaso de contraste, cabina de crioterapia de cuerpo entero e isocinético.</li>
+    <li><strong>Cerramiento.</strong> Malla con seto alrededor de la parcela norte en lugar de muro en las dos parcelas.</li>
+    <li><strong>Equipo.</strong> Se abre con una plantilla corta y cada contratación va ligada a demanda firmada.</li>
+  </ul>
+  <h3>El suelo, según el precio que se negocie</h3>
+  <div class="tabla"><table id="v-suelo"></table></div>
+  <p class="nota">La prima de la opción, 60.000 € a descontar del precio, y su plazo de tres años son hipótesis: no hay nada hablado con la propiedad, que hasta ahora solo contempla vender las dos parcelas.</p>
+  <h3>Cómo se llega a 6,5 M€</h3>
+  <div class="tabla"><table id="v-puente"></table></div>
+  <h3>Lo que se retrasa</h3>
+  <div class="tabla"><table id="v-posterior"></table></div>
+  <div class="tabla"><table id="v-cerramiento"></table></div>
+  <h3>Equipo por años, ligado a demanda firmada</h3>
+  <div class="tabla"><table id="v-plantilla"></table></div>
+  <div class="tabla"><table id="v-fijos"></table></div>
+  <p class="nota">Los resultados de los años 2 y 3 están calculados con el mismo margen que el año 1 para ver el efecto de contratar: por eso cada contratación exige su hito firmado antes. Sueldos con un 32 % de cotización; son hipótesis propias.</p>
+  <p class="aviso">Tres meses concentran el ingreso: de mayo a julio entró el 72 % de lo facturado en 2025 y 2026. Con ese reparto, abrir en enero exige unos 59.000 € de tesorería para pasar el año, y abrir en agosto unos 274.000 €, más que el fondo de maniobra previsto. Conviene abrir antes de mayo, o tener firmado el invierno.</p>
+  <h3>Qué hay que firmar antes de construir</h3>
+  <p>Punto de partida real: lo facturado en 2026, llevado al centro propio, deja como mucho 92.470 € de margen. Cubrir los gastos del año 1 exige 833.624 €; cubrirlos y dar un 8 % al inversor, 1.510.122 €.</p>
+  <div class="tabla"><table id="v-real"></table></div>
+  <div class="tabla"><table id="v-unidades"></table></div>
+  <div class="tabla"><table id="v-paquete"></table></div>
+  <p class="nota">Es una combinación de referencia: se puede cambiar una línea por otra con la tabla de unidades. Las cantidades son objetivos de venta, no previsión de ingresos.</p>
+  <p class="aviso">El campo solo no lo paga. Sus 700 horas al año, al precio real facturado en 2026 (480 € la hora), dan como máximo 336.000 €. Más de la mitad del margen necesario tiene que venir de la agencia: villas, compraventa, entrenadores y servicio a distancia.</p>
+</section>
+
 <section id="vistas">
   <p class="antetitulo">El centro terminado</p>
   <h2>Así queda el centro, fase a fase</h2>
@@ -173,6 +211,7 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
   </div>
   <h3>Fase 2 · dos campos</h3>
   <div class="galeria">
+    <figure><img src="vistas/viable.jpg" alt="Versión viable de la fase 1: parcela norte cerrada con malla y seto" loading="lazy"><figcaption>Versión viable: una parcela, malla con seto</figcaption></figure>
     <figure><img src="vistas/fase2.jpg" alt="Vista general de la fase 2 con dos campos" loading="lazy"><figcaption>Dos campos dentro del mismo muro</figcaption></figure>
     <figure><img src="vistas/campo2.jpg" alt="Campo 2 en la parcela sur" loading="lazy"><figcaption>Campo 2 y sus vestuarios</figcaption></figure>
   </div>
@@ -374,6 +413,7 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="datos.js"></script>
 <script src="cifras.js"></script>
+<script src="viable_tablas.js"></script>
 <script src="escena3d.js"></script>
 <script src="pagina.js"></script>
 </body>

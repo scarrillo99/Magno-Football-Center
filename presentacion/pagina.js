@@ -82,6 +82,7 @@
     R.grupos.forEach(g => { rr.push(fila(['<strong>' + g[0] + '</strong>', '', { v: eur(g[2][0]) }, { v: eur(g[2][1]) }, { v: eur(g[2][2]) }], 'total'));
       g[1].forEach(p => rr.push(fila([p[0] + (p[5] ? '<small>' + p[5] + '</small>' : ''), p[1], { v: eur(p[2]) }, { v: eur(p[3]) }, { v: eur(p[4]) }]))); });
     $('t-recinto').tBodies[0].innerHTML = rr.join('');
+    Object.keys(window.VIABLE_T || {}).forEach(k => { const t = $('v-' + k); if (t) t.innerHTML = window.VIABLE_T[k]; });
     const sv = C.servicio; $('t-servicio').tBodies[0].innerHTML = sv.precios.map(p => fila([eur(p[0]) + ' al mes', { v: eur(p[1]) }, { v: p[2] }])).join(''); $('sv-coste').textContent = eur(sv.coste);
     $('r-zonas').innerHTML = zonas.map(z => '<div class="tarjeta"><span class="etq">' + z + '</span><span class="cifra">' + eur(tz(z)) + '</span><p>' + txt[z] + '</p></div>').join('');
     const r = []; zonas.forEach(z => { r.push(fila(['<strong>' + z + '</strong>', '', { v: '' }, { v: '' }, { v: eur(tz(z)) }], 'total'));

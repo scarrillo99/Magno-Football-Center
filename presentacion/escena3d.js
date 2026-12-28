@@ -53,6 +53,9 @@
 
   const fase1 = new T.Group(), fase2 = new T.Group(), soloFase1 = new T.Group();
   escena.add(fase1, fase2, soloFase1);
+  // versiones: completa (muro, piscina, crioterapia de cuerpo entero) y viable (malla con seto, una parcela en fase 1)
+  const gCompleta = new T.Group(), gViable = new T.Group(), gViable1 = new T.Group(), gViable2 = new T.Group();
+  escena.add(gCompleta, gViable, gViable1, gViable2);
 
   function sombra(m, proyecta) { m.castShadow = proyecta !== false; m.receiveShadow = true; return m; }
   function caja(grupo, u0, u1, v0, v1, alto, material, y0) {
@@ -213,12 +216,12 @@
     for (let f = 0; f < 2; f++) for (let k = 0; k < 5; k++) silla(g, u0 + 2 + k * 1.7, v0 + 3 + f * 1.5, 1, mat.maderaOscura);
     mesa(g, u1 - 2, v0 + 5.3, 1.5, 0.7); pantalla(g, u1 - 2, v0 + 5.1, 0.6, 0.36, 1.26, 0); persona(g, u1 - 2, v0 + 5.9, 0x141412);
     caja(g, u0 + 1.5, u0 + 4, v0 + 8, v0 + 9, 0.3, mat.negro, 0.22); caja(g, u0 + 1.9, u0 + 3.2, v0 + 8.1, v0 + 8.9, 1.0, mat.crema, 0.5); caja(g, u0 + 3.5, u0 + 3.6, v0 + 8.1, v0 + 8.9, 1.5, mat.acero, 0.22);   // cinta antigravedad
-    caja(g, u0 + 6.5, u0 + 7.4, v0 + 8.2, v0 + 9.2, 0.55, mat.negro, 0.22); caja(g, u0 + 6.5, u0 + 7.4, v0 + 9.1, v0 + 9.3, 1.1, mat.negro, 0.22); caja(g, u0 + 7.6, u0 + 8.1, v0 + 8.4, v0 + 9, 1.3, mat.acero, 0.22);  // isocinético
+    caja(gCompleta, u0 + 6.5, u0 + 7.4, v0 + 8.2, v0 + 9.2, 0.55, mat.negro, 0.22); caja(gCompleta, u0 + 6.5, u0 + 7.4, v0 + 9.1, v0 + 9.3, 1.1, mat.negro, 0.22); caja(gCompleta, u0 + 7.6, u0 + 8.1, v0 + 8.4, v0 + 9, 1.3, mat.acero, 0.22);  // isocinético
     persona(g, u0 + 2.6, v0 + 8.5, 0xc39a52, 0.55);
     for (let k = 0; k < 4; k++) { camilla(g, u0 + 1.6 + k * 2.5, v0 + 14.6); caja(g, u0 + 2.5 + k * 2.5, u0 + 2.9 + k * 2.5, v0 + 15.2, v0 + 15.6, 0.9, mat.acero, 0.22); }                 // fisioterapia, cuatro camillas
     persona(g, u0 + 2.4, v0 + 14.2, 0xf1efe6); persona(g, u0 + 7.4, v0 + 14.9, 0xf1efe6);
-    const crio = sombra(new T.Mesh(new T.CylinderGeometry(0.75, 0.75, 2.2, 20), mat.acero)); crio.position.set(u0 + 1.6, 1.32, -(v0 + 19.5)); g.add(crio);          // crioterapia
-    const aro = new T.Mesh(new T.CylinderGeometry(0.78, 0.78, 0.12, 20), new T.MeshBasicMaterial({ color: 0x8fe0f5 })); aro.position.set(u0 + 1.6, 2.3, -(v0 + 19.5)); g.add(aro);
+    const crio = sombra(new T.Mesh(new T.CylinderGeometry(0.75, 0.75, 2.2, 20), mat.acero)); crio.position.set(u0 + 1.6, 1.32, -(v0 + 19.5)); gCompleta.add(crio);          // crioterapia
+    const aro = new T.Mesh(new T.CylinderGeometry(0.78, 0.78, 0.12, 20), new T.MeshBasicMaterial({ color: 0x8fe0f5 })); aro.position.set(u0 + 1.6, 2.3, -(v0 + 19.5)); gCompleta.add(aro);
     for (let k = 0; k < 3; k++) { mesa(g, u0 + 4.6 + k * 2.3, v0 + 20.3, 1.4, 0.7); silla(g, u0 + 4.6 + k * 2.3, v0 + 19.6, -1); }                                  // despachos
   }
   function gimnasio(grupo, u0, u1, v0, v1) {
@@ -266,7 +269,8 @@
   oficinas(fase1, D.modulos[0][1], D.modulos[0][2], D.modulos[0][3], D.modulos[0][4]);
   vestuarios(fase1, D.modulos[1][1], D.modulos[1][2], D.modulos[1][3], D.modulos[1][4]);
   gimnasio(fase1, D.modulos[2][1], D.modulos[2][2], D.modulos[2][3], D.modulos[2][4]);
-  recuperacion(fase1, D.modulos[3][1], D.modulos[3][2], D.modulos[3][3], D.modulos[3][4]);
+  recuperacion(gCompleta, D.modulos[3][1], D.modulos[3][2], D.modulos[3][3], D.modulos[3][4]);
+  plano(gViable, D.modulos[3][1], D.modulos[3][2], D.modulos[3][3], D.modulos[3][4], mat.tarima, 0.12);
   D.modulos2.forEach((m, i) => (i ? modulo : vestuarios)(fase2, m[1], m[2], m[3], m[4]));
   salud(fase1, D.modulos[5][1], D.modulos[5][2], D.modulos[5][3], D.modulos[5][4]);
   // zona nórdica exterior: saunas de madera, baños fríos y tina caliente sobre tarima, entre pinos
@@ -395,10 +399,11 @@
   // ---- vallado, arbolado y olivar ----
   // muro perimetral completo, con entrada en el camino norte
   const ANILLO = [D.norte[0], D.norte[1]].concat(D.sur.slice(1, 5), D.norte.slice(2));
-  function muro(grupo, pts, iPuerta) {
+  mat.seto = MT(texGrano('#3d6a38', 6000, 0.12));
+  function muro(grupo, pts, iPuerta, verde) {
     const tramo = (p, q) => { const dx = q[0] - p[0], dz = -(q[1] - p[1]), l = Math.hypot(dx, dz); if (l < 0.4) return null;
-      const m = sombra(new T.Mesh(new T.BoxGeometry(l, 2.2, 0.28), mat.estuco)); m.position.set((p[0] + q[0]) / 2, 1.1, -(p[1] + q[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); grupo.add(m);
-      const c = new T.Mesh(new T.BoxGeometry(l + 0.1, 0.1, 0.44), mat.piedra); c.position.set(m.position.x, 2.25, m.position.z); c.rotation.y = m.rotation.y; grupo.add(c); return m; };
+      const m = sombra(new T.Mesh(new T.BoxGeometry(l, verde ? 1.9 : 2.2, verde ? 0.9 : 0.28), verde ? mat.seto : mat.estuco)); m.position.set((p[0] + q[0]) / 2, verde ? 0.95 : 1.1, -(p[1] + q[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); grupo.add(m);
+      const c = new T.Mesh(new T.BoxGeometry(l + 0.1, 0.1, 0.44), mat.piedra); c.position.set(m.position.x, 2.25, m.position.z); c.rotation.y = m.rotation.y; if (!verde) grupo.add(c); return m; };
     for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length];
       if (i !== iPuerta) { tramo(a, b); continue; }
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]), P = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], t0 = 0.5 - 4.5 / l, t1 = 0.5 + 4.5 / l;
@@ -411,7 +416,7 @@
       const hoja = P(t1 + 2.3 / l), reja = new T.Mesh(new T.BoxGeometry(4.4, 1.9, 0.08), M(0x1a1a18)); reja.position.set(hoja[0], 1.05, -hoja[1] + 0.3); reja.rotation.y = giro; grupo.add(reja);
     }
   }
-  muro(escena, ANILLO, 12);
+  muro(gCompleta, ANILLO, 12); muro(gViable1, D.norte, 8, true); muro(gViable2, ANILLO, 12, true);
   poligono(escena, [[40, 93.5], [150, 98.6], [150, 108], [40, 106]], mat.asfalto, 0.06);                                          // camino de acceso norte
   (function () {
     const libre = (u, v) => { const f = D.franja; return !dentro([u, v], f); };
@@ -434,7 +439,7 @@
   rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Oficinas Magno', 88, 78, 10, 30); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
   rotulo(fase1, 'Depósito de riego', 57, 25, 9, 30); rotulo(fase1, 'Salud y rendimiento', 74, 26, 8, 30);
   // dron sobre el campo
-  (function () { const g = new T.Group(); g.add(new T.Mesh(new T.BoxGeometry(1.2, 0.3, 1.2), mat.negro)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const h = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.05, 12), mat.acero); h.position.set(q[0], 0.25, q[1]); g.add(h); }); g.position.set(150, 22, -54); fase1.add(g); rotulo(fase1, 'Dron y cámaras', 150, 54, 26, 30); })(); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Recuperación', 74, 44, 8); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
+  (function () { const g = new T.Group(); g.add(new T.Mesh(new T.BoxGeometry(1.2, 0.3, 1.2), mat.negro)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const h = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.05, 12), mat.acero); h.position.set(q[0], 0.25, q[1]); g.add(h); }); g.position.set(150, 22, -54); fase1.add(g); rotulo(fase1, 'Dron y cámaras', 150, 54, 26, 30); })(); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(gCompleta, 'Recuperación', 74, 44, 8); rotulo(gViable, 'Etapa posterior · piscina', 74, 44, 6, 34); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
   rotulo(fase2, 'Campo 2', 172, -45, 9); rotulo(soloFase1, 'Fase 2 · parcela sur', 165, -50, 12, 34); rotulo(escena, 'Marbella Football Center', 262, 20, 16, 42);
 
   // ---- cámara: órbita con el dedo o el ratón, y recorrido guiado ----
@@ -447,7 +452,7 @@
     { n: 'Gimnasio por dentro', p: [88.5, 2.1, -27.2], t: [87.6, 1.5, -47], d: 'Gimnasio de madera y cristal con pista de sprint, jaulas, bicicletas, cintas y máquinas, con vistas al campo.' },
     { n: 'Fisioterapia', p: [79.2, 1.75, -26.2], t: [71, 1, -30.5], d: 'Cuatro camillas a la vez, crioterapia de cuerpo entero y readaptación con cinta antigravedad.' },
     { n: 'Sala de análisis', p: [78.6, 1.75, -20.4], t: [73, 1.5, -15], d: 'Diez plazas ante la pantalla grande para revisar partidos y entrenamientos grabados con cámaras y dron.' },
-    { n: 'Recuperación', p: [69.2, 2.2, -39.2], t: [76.5, 0.4, -46.5], d: 'Piscina y vaso de contraste en un pabellón de madera.' },
+    { n: 'Recuperación', p: [69.2, 2.2, -39.2], t: [76.5, 0.4, -46.5], d: 'Piscina y vaso de contraste en un pabellón de madera. En la versión viable pasa a una etapa posterior.', version: 'completa' },
     { n: 'Spa nórdico', p: [51, 7, -33], t: [61.5, 1, -45], d: 'Saunas de madera, baños fríos, tina caliente y fuego al aire libre, entre pinos, como en Suecia y Noruega.' },
     { n: 'Campo 1', p: [103, 6, -4], t: [160, 0, -58], d: 'Césped natural sobre arena, 105 × 68 m, divisible en dos de fútbol 7. Cuatro torres de luz móviles.' },
     { n: 'A pie de campo', p: [96.5, 1.8, -54], t: [150, 1.2, -54], d: 'La vista del jugador al salir del vestuario.' },
@@ -462,15 +467,19 @@
   function colocar() { camara.position.setFromSpherical(esf).add(objetivo); camara.lookAt(objetivo); }
   function irA(i, inmediato) {
     parada = (i + PARADAS.length) % PARADAS.length;
-    const s = PARADAS[parada]; ponerFase(s.fase || (parada === 0 ? faseActual : 1));
+    const s = PARADAS[parada]; if (s.version) ponerVersion(s.version); ponerFase(s.fase || (parada === 0 ? faseActual : 1));
     const p1 = new T.Vector3(...s.p), t1 = new T.Vector3(...s.t);
     if (inmediato) { objetivo.copy(t1); esf.setFromVector3(p1.sub(t1)); colocar(); animacion = null; }
     else animacion = { p0: camara.position.clone(), t0: objetivo.clone(), p1, t1, k: 0 };
     espera = 0; pintarUI(); pintar();
   }
-  let faseActual = 1;
+  let faseActual = 1, viable = false;
+  function ponerVersion(v) {
+    viable = v === 'viable'; gCompleta.visible = !viable; gViable.visible = viable; ponerFase(faseActual);
+    document.querySelectorAll('[data-version]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.version === v)));
+  }
   function ponerFase(f) {
-    faseActual = f; fase2.visible = f === 2; soloFase1.visible = f === 1;
+    faseActual = f; fase2.visible = f === 2; soloFase1.visible = f === 1; gViable1.visible = viable && f === 1; gViable2.visible = viable && f === 2;
     document.querySelectorAll('[data-fase]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.fase === f)));
   }
   function pintarUI() {
@@ -481,6 +490,7 @@
   const barra = document.getElementById('paradas');
   PARADAS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.n; b.dataset.parada = i; b.addEventListener('click', () => { auto = false; irA(i); }); barra.appendChild(b); });
   document.querySelectorAll('[data-fase]').forEach(b => b.addEventListener('click', () => { auto = false; ponerFase(+b.dataset.fase); pintarUI(); pintar(); }));
+  document.querySelectorAll('[data-version]').forEach(b => b.addEventListener('click', () => { auto = false; ponerVersion(b.dataset.version); pintarUI(); pintar(); }));
   document.getElementById('auto').addEventListener('click', () => { auto = !auto; espera = 0; pintarUI(); bucle(); });
 
   const dedos = new Map(); let pellizco = 0;
@@ -521,6 +531,6 @@
   new IntersectionObserver(es => { visible = es[0].isIntersecting; arrancar(); }, { threshold: 0.05 }).observe(lienzo);
   window.addEventListener('resize', medir);
   if (quieto) auto = false;
-  ponerFase(1); medir(); irA(0, true); pintarUI(); arrancar();
-  window.__escena = { irA, ponerFase, pintar, pausa: () => { auto = false; } };
+  ponerVersion('completa'); ponerFase(1); medir(); irA(0, true); pintarUI(); arrancar();
+  window.__escena = { irA, ponerFase, ponerVersion, pintar, pausa: () => { auto = false; } };
 })();
