@@ -154,6 +154,22 @@
   [[128, 60, 0], [136, 48, 0], [141, 66, 0], [150, 55, 1], [158, 44, 1], [163, 62, 0], [171, 50, 1], [178, 58, 1], [150, 30, 2], [118, 54, 2]].forEach(j => persona(fase1, j[0], j[1], [0xf1efe6, 0x141412, 0xc39a52][j[2]], 0.16));
   [[160, -30, 0], [172, -52, 1], [181, -40, 0], [166, -66, 1], [176, -20, 2]].forEach(j => persona(fase2, j[0], j[1], [0xf1efe6, 0x9a3b45, 0xc39a52][j[2]], 0.16));
   campo(fase2, D.campo2, true);
+  // opciones: fútbol 7 de 50 × 30 m en la parcela sur (versión completa) y zona de calentamiento en la banda sur de la parcela norte (viable)
+  const gF7 = new T.Group(); escena.add(gF7);
+  (function () {
+    const [u0, u1, v0, v1] = [104, 134, -54, -4], cx = (u0 + u1) / 2, cz = -(v0 + v1) / 2;
+    plano(gF7, u0 - 2, u1 + 2, v0 - 2, v1 + 2, mat.borde, 0.12);
+    const tex = lienzoTex(300, 500, (x, W, H) => { for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? '#3aa75e' : '#44b869'; x.fillRect(0, i * H / 10, W, H / 10); } ruido(x, W, H, 5000, 0.05);
+      x.strokeStyle = '#f4f7f2'; x.lineWidth = 3; x.strokeRect(2, 2, W - 4, H - 4); x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke(); x.beginPath(); x.arc(W / 2, H / 2, 60, 0, 7); x.stroke();
+      x.strokeRect(W / 2 - 90, 2, 180, 90); x.strokeRect(W / 2 - 90, H - 92, 180, 90); });
+    tex.repeat.set(1, 1); const m = new T.Mesh(new T.PlaneGeometry(30, 50), MT(tex)); m.rotation.x = -Math.PI / 2; m.position.set(cx, 0.16, cz); m.receiveShadow = true; gF7.add(m);
+    [v0, v1].forEach(v => { caja(gF7, cx - 3, cx - 2.9, v - 0.05, v + 0.05, 2, mat.crema, 0.16); caja(gF7, cx + 2.9, cx + 3, v - 0.05, v + 0.05, 2, mat.crema, 0.16); caja(gF7, cx - 3, cx + 3, v - 0.05, v + 0.05, 0.1, mat.crema, 2.1); });
+    [[112, -20, 0], [124, -14, 0], [118, -30, 2], [110, -42, 1], [127, -46, 1]].forEach(j => persona(gF7, j[0], j[1], [0xf1efe6, 0x141412, 0xc39a52][j[2]], 0.16));
+    const z = [100, 160, 1.5, 13.5]; plano(gViable, z[0] - 0.6, z[1] + 0.6, z[2] - 0.6, z[3] + 0.6, mat.borde, 0.12);
+    const tz = lienzoTex(600, 120, (x, W, H) => { for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? '#3aa75e' : '#44b869'; x.fillRect(i * W / 12, 0, W / 12, H); } ruido(x, W, H, 4000, 0.05); x.strokeStyle = '#f4f7f2'; x.lineWidth = 3; x.strokeRect(2, 2, W - 4, H - 4); });
+    tz.repeat.set(1, 1); const mz = new T.Mesh(new T.PlaneGeometry(60, 12), MT(tz)); mz.rotation.x = -Math.PI / 2; mz.position.set(130, 0.16, -7.5); mz.receiveShadow = true; gViable.add(mz);
+    [[108, 6], [112, 9], [116, 6], [120, 9], [140, 7], [146, 8]].forEach(j => persona(gViable, j[0], j[1], 0xf1efe6, 0.16));
+  })();
 
   // ---- módulos de madera, gimnasio acristalado y zona de recuperación ----
   function cubierta(grupo, u0, u1, v0, v1, yBase, alto, material) {       // a dos aguas, cumbrera a lo largo de v
@@ -430,7 +446,7 @@
   muro(gCompleta, ANILLO, 12); muro(gViable1, D.norte, 8, true); muro(gViable2, ANILLO, 12, true);
   poligono(escena, [[40, 93.5], [150, 98.6], [150, 108], [40, 106]], mat.asfalto, 0.06);                                          // camino de acceso norte
   (function () {
-    const libre = (u, v) => { const f = D.franja; return !dentro([u, v], f); };
+    const libre = (u, v) => { const f = D.franja; return !(u > 100 && u < 138 && v > -58 && v < 0) && !dentro([u, v], f); };
     for (let u = 100; u < 205; u += 8.5) for (let v = -94; v < -6; v += 8.5)            // olivar de la parcela sur (solo fase 1)
       if (dentro([u, v], D.sur) && libre(u, v)) arbol(soloFase1, u + (v % 3), v, 2.6, mat.olivo);
     for (let u = 8; u < 96; u += 9) for (let v = -92; v < 16; v += 9)                   // arbolado de la zona oeste
@@ -450,7 +466,7 @@
   rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Oficinas Magno', 88, 78, 10, 30); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
   rotulo(fase1, 'Depósito de riego', 57, 25, 9, 30); rotulo(fase1, 'Salud y rendimiento', 74, 26, 8, 30);
   // dron sobre el campo
-  (function () { const g = new T.Group(); g.add(new T.Mesh(new T.BoxGeometry(1.2, 0.3, 1.2), mat.negro)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const h = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.05, 12), mat.acero); h.position.set(q[0], 0.25, q[1]); g.add(h); }); g.position.set(150, 22, -54); fase1.add(g); rotulo(fase1, 'Dron y cámaras', 150, 54, 26, 30); })(); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Control y seguridad', 92.5, 91, 6.5, 30); rotulo(gCompleta, 'Recuperación', 74, 44, 8); rotulo(gViable, 'Etapa posterior · piscina', 74, 44, 6, 34); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
+  (function () { const g = new T.Group(); g.add(new T.Mesh(new T.BoxGeometry(1.2, 0.3, 1.2), mat.negro)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const h = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.05, 12), mat.acero); h.position.set(q[0], 0.25, q[1]); g.add(h); }); g.position.set(150, 22, -54); fase1.add(g); rotulo(fase1, 'Dron y cámaras', 150, 54, 26, 30); })(); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Control y seguridad', 92.5, 91, 6.5, 30); rotulo(gF7, 'Fútbol 7 · opción', 119, -29, 8, 30); rotulo(gViable, 'Zona de calentamiento · opción', 130, 7.5, 6, 40); rotulo(gCompleta, 'Recuperación', 74, 44, 8); rotulo(gViable, 'Etapa posterior · piscina', 74, 44, 6, 34); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
   rotulo(fase2, 'Campo 2', 172, -45, 9); rotulo(soloFase1, 'Fase 2 · parcela sur', 165, -50, 12, 34); rotulo(escena, 'Marbella Football Center', 262, 20, 16, 42);
 
   // ---- cámara: órbita con el dedo o el ratón, y recorrido guiado ----
@@ -468,6 +484,7 @@
     { n: 'Spa nórdico', p: [51, 7, -33], t: [61.5, 1, -45], d: 'Saunas de madera, baños fríos, tina caliente y fuego al aire libre, entre pinos, como en Suecia y Noruega.' },
     { n: 'Campo 1', p: [103, 6, -4], t: [160, 0, -58], d: 'Césped natural sobre arena, 105 × 68 m, divisible en dos de fútbol 7. Cuatro torres de luz móviles.' },
     { n: 'A pie de campo', p: [96.5, 1.8, -54], t: [150, 1.2, -54], d: 'La vista del jugador al salir del vestuario.' },
+    { n: 'Fútbol 7', p: [76, 30, 86], t: [122, 0, 22], d: 'Opción: un fútbol 7 de 50 × 30 m en la parcela sur para calentar mientras se juega en el fútbol 11. En una sola parcela no cabe; ahí va una zona de calentamiento junto al campo.', version: 'completa' },
     { n: 'Grada', p: [150, 5, -52], t: [151, 2, -15], d: 'Grada móvil de 250 plazas en la banda sur.' },
     { n: 'Riego', p: [36, 9, -2], t: [57, 2, -25], d: 'Agua regenerada: toma en el camino oeste, depósito desmontable y bombeo.' },
     { n: 'Línea eléctrica', p: [-14, 46, 96], t: [70, 8, 30], d: 'Bajo la línea no hay campos ni módulos. La anchura de la franja la fija la compañía.' },
@@ -491,7 +508,7 @@
     document.querySelectorAll('[data-version]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.version === v)));
   }
   function ponerFase(f) {
-    faseActual = f; fase2.visible = f === 2; soloFase1.visible = f === 1; gViable1.visible = viable && f === 1; gViable2.visible = viable && f === 2;
+    faseActual = f; fase2.visible = f === 2; soloFase1.visible = f === 1; gViable1.visible = viable && f === 1; gViable2.visible = viable && f === 2; gF7.visible = !viable && f === 1;
     document.querySelectorAll('[data-fase]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.fase === f)));
   }
   const barra = document.getElementById('paradas');
