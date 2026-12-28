@@ -32,21 +32,29 @@ header.portada{padding-block:22px 18px;display:flex;flex-direction:column;gap:14
 .marca{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .marca img{height:54px;width:auto}
 /* recorrido 3D */
-#recorrido{position:relative;background:#c9dbe6;border-block:1px solid var(--linea)}
-#escena{display:block;width:100%;height:min(74vh,680px);min-height:380px;touch-action:none;cursor:grab}
+#recorrido{background:#0d0d0d;border-block:1px solid var(--linea)}
+.lienzo{position:relative;background:#c9dbe6}
+#escena{display:block;width:100%;height:min(68vh,680px);min-height:340px;touch-action:none;cursor:grab}
 #recorrido .alt{display:none;width:100%;height:auto}
-#recorrido.sin3d #escena,#recorrido.sin3d .mandos{display:none}
+#recorrido.sin3d #escena,#recorrido.sin3d .mandos,#recorrido.sin3d .controles{display:none}
 #recorrido.sin3d .alt{display:block}
-.pie3d{position:absolute;left:0;right:0;bottom:0;padding:14px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(13,13,13,0),rgba(13,13,13,.86) 40%);display:flex;flex-direction:column;gap:10px;pointer-events:none}
-.pie3d>*{pointer-events:auto}
-.pie3d strong{font-family:var(--titular);font-size:20px;font-style:italic;text-transform:uppercase}
-.pie3d span{font-size:14.5px;color:#dedfd6;max-width:70ch}
+/* los mandos van debajo de la imagen, nunca encima: la vista 3D queda despejada */
+.pie3d{padding:10px max(16px,env(safe-area-inset-left,0px)) 12px;display:flex;flex-direction:column;gap:8px}
+.pie3d .titulo{display:flex;gap:6px 12px;align-items:baseline;flex-wrap:wrap}
+.pie3d strong{font-family:var(--titular);font-size:17px;font-style:italic;text-transform:uppercase;white-space:nowrap}
+.pie3d span{font-size:13.5px;color:#dedfd6;max-width:90ch}
+.pie3d button{font-size:12.5px;padding:5px 10px;white-space:nowrap;flex:none}
+#paradas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.controles{justify-content:space-between}
+.controles .fila{gap:6px}
+.mandos button{width:34px;height:34px;padding:0;font-size:18px;line-height:1}
+@media (max-width:640px){#escena{height:56vh;min-height:300px}.pie3d span{font-size:13px}.pie3d .nota{display:none}}
 .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 button{font:inherit;font-size:13.5px;color:var(--crema);background:rgba(23,23,20,.82);border:1px solid #4a4a42;padding:7px 12px;border-radius:999px;cursor:pointer}
 button:hover{border-color:var(--oro)}
 button[aria-pressed="true"]{background:var(--oro);border-color:var(--oro);color:#0d0d0d;font-weight:600}
 button:focus-visible,a:focus-visible{outline:2px solid var(--oro-claro);outline-offset:2px}
-.mandos{position:absolute;top:12px;right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mandos{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:6px}
 nav.indice{display:flex;gap:8px;flex-wrap:wrap;padding-block:18px}
 nav.indice a{font-size:13.5px;text-decoration:none;color:var(--crema);border:1px solid var(--linea);padding:5px 11px;border-radius:999px}
 nav.indice a:hover{border-color:var(--oro)}
@@ -102,21 +110,27 @@ footer{border-top:1px solid var(--linea);padding-block:22px 40px;font-size:13px;
 </header>
 
 <div id="recorrido">
-  <canvas id="escena" aria-label="Recorrido 3D del recinto. Arrastra para girar."></canvas>
-  <img class="alt" src="aerea.jpg" alt="Foto aérea de las dos parcelas del proyecto">
-  <div class="mandos">
-    <button type="button" data-version="completa" aria-pressed="true">Completa</button>
-    <button type="button" data-version="viable" aria-pressed="false">Viable</button>
-    <button type="button" data-fase="1" aria-pressed="true">Fase 1</button>
-    <button type="button" data-fase="2" aria-pressed="false">Fase 2</button>
-    <button type="button" id="acercar" aria-label="Acercar">+</button>
-    <button type="button" id="alejar" aria-label="Alejar">−</button>
+  <div class="lienzo">
+    <canvas id="escena" aria-label="Recorrido 3D del recinto. Arrastra para girar."></canvas>
+    <img class="alt" src="aerea.jpg" alt="Foto aérea de las dos parcelas del proyecto">
+    <div class="mandos">
+      <button type="button" id="acercar" aria-label="Acercar">+</button>
+      <button type="button" id="alejar" aria-label="Alejar">−</button>
+    </div>
   </div>
   <div class="pie3d">
-    <div><strong id="pie-parada">Vista general</strong></div>
-    <span id="pie-texto">Dos parcelas, 39.571 m².</span>
-    <div class="fila" id="paradas" role="group" aria-label="Paradas del recorrido"></div>
-    <div class="fila"><button type="button" id="auto">Pausar recorrido</button><span class="nota">Arrastra para girar. Pellizca, o usa + y −, para acercar.</span></div>
+    <div class="titulo"><strong id="pie-parada">Vista general</strong><span id="pie-texto">Dos parcelas, 39.571 m².</span></div>
+    <div class="fila" id="paradas" role="group" aria-label="Zonas del recorrido"></div>
+    <div class="fila controles">
+      <div class="fila">
+        <button type="button" data-version="completa" aria-pressed="true">Completa</button>
+        <button type="button" data-version="viable" aria-pressed="false">Viable</button>
+        <button type="button" data-fase="1" aria-pressed="true">Fase 1</button>
+        <button type="button" data-fase="2" aria-pressed="false">Fase 2</button>
+        <button type="button" id="auto">Pausar recorrido</button>
+      </div>
+      <span class="nota">Arrastra para girar. Pellizca, o usa + y −, para acercar.</span>
+    </div>
   </div>
 </div>
 

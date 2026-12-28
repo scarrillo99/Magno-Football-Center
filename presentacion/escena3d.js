@@ -482,12 +482,13 @@
     faseActual = f; fase2.visible = f === 2; soloFase1.visible = f === 1; gViable1.visible = viable && f === 1; gViable2.visible = viable && f === 2;
     document.querySelectorAll('[data-fase]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.fase === f)));
   }
+  const barra = document.getElementById('paradas');
   function pintarUI() {
     document.querySelectorAll('[data-parada]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.parada === parada)));
+    const act = barra.children[parada]; if (act) barra.scrollLeft = act.offsetLeft - barra.offsetLeft - (barra.clientWidth - act.offsetWidth) / 2;
     const s = PARADAS[parada]; document.getElementById('pie-parada').textContent = s.n; document.getElementById('pie-texto').textContent = s.d;
     document.getElementById('auto').textContent = auto ? 'Pausar recorrido' : 'Reanudar recorrido';
   }
-  const barra = document.getElementById('paradas');
   PARADAS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.n; b.dataset.parada = i; b.addEventListener('click', () => { auto = false; irA(i); }); barra.appendChild(b); });
   document.querySelectorAll('[data-fase]').forEach(b => b.addEventListener('click', () => { auto = false; ponerFase(+b.dataset.fase); pintarUI(); pintar(); }));
   document.querySelectorAll('[data-version]').forEach(b => b.addEventListener('click', () => { auto = false; ponerVersion(b.dataset.version); pintarUI(); pintar(); }));
