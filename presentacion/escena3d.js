@@ -28,7 +28,7 @@
 
   const M = (color, extra) => new T.MeshLambertMaterial(Object.assign({ color }, extra || {}));
   const mat = {
-    crema: M(0xf1efe6), madera: M(0xb4592f), maderaClara: M(0xd9a05b, { side: T.DoubleSide }), teja: M(0x8a5a3c, { side: T.DoubleSide }), blanco: M(0xf4f4f0, { side: T.BackSide }),
+    crema: M(0xf1efe6), madera: M(0xc79a68), maderaOscura: M(0x4a3a2c), tarima: M(0xb08a5e), piedra: M(0x8d8d88), pino: M(0x2f5d3a), maderaClara: M(0xd9a05b, { side: T.DoubleSide }), teja: M(0x2e2e2c, { side: T.DoubleSide }), blanco: M(0xdcc096, { side: T.BackSide }),
     cristal: new T.MeshBasicMaterial({ color: 0xbfe3ee, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false }), goma: M(0x4a4f55), azul: M(0x3f7fb5), granate: M(0x9a3b45), tartan: M(0x3f9a4f), gres: M(0xd8cdb8), piscina: M(0x1f5560), tejado: M(0x2a2a26), negro: M(0x141412), oro: M(0xc39a52), acero: M(0x8e979c),
     grava: M(0xb7b09c), agua: M(0x4aa3c4), vidrio: M(0x24343c), tronco: M(0x5b4a35),
     olivo: M(0x6f7f4a), arbol: M(0x3f6b3a), tierra: M(0xa39a7c), borde: M(0x2c7a4a),
@@ -190,6 +190,24 @@
   gimnasio(fase1, D.modulos[2][1], D.modulos[2][2], D.modulos[2][3], D.modulos[2][4]);
   recuperacion(fase1, D.modulos[3][1], D.modulos[3][2], D.modulos[3][3], D.modulos[3][4]);
   D.modulos2.forEach(m => modulo(fase2, m[1], m[2], m[3], m[4]));
+  // zona nórdica exterior: saunas de madera, baños fríos y tina caliente sobre tarima, entre pinos
+  (function (g, u0, u1, v0, v1) {
+    plano(g, u0, u1, v0, v1, mat.tarima, 0.24);
+    function sauna(a, b) {
+      caja(g, a, a + 3.4, b, b + 2.6, 2.3, mat.maderaOscura, 0.25); cubierta(g, a, a + 3.4, b, b + 2.6, 2.55, 0.9, mat.teja);
+      const w = new T.Mesh(new T.PlaneGeometry(1.8, 1.5), mat.vidrio); w.rotation.y = Math.PI / 2; w.position.set(a + 3.43, 1.35, -(b + 1.3)); g.add(w);
+      caja(g, a + 2.9, a + 3.1, b + 0.3, b + 0.5, 1.2, mat.negro, 2.9);
+    }
+    sauna(u0 + 0.6, v1 - 3.4); sauna(u0 + 0.6, v0 + 0.8);
+    const tina = sombra(new T.Mesh(new T.CylinderGeometry(1.1, 1.0, 1.0, 20), mat.maderaOscura)); tina.position.set(u1 - 2.4, 0.75, -(v1 - 2.6)); g.add(tina);
+    const agua = new T.Mesh(new T.CircleGeometry(0.98, 20), new T.MeshBasicMaterial({ color: 0x6fc3d3 })); agua.rotation.x = -Math.PI / 2; agua.position.set(u1 - 2.4, 1.27, -(v1 - 2.6)); g.add(agua);
+    [0, 1].forEach(i => { const a = u1 - 3.4, b = v0 + 1.2 + i * 2.2;
+      caja(g, a, a + 2, b, b + 1.1, 0.8, mat.maderaOscura, 0.25); const w = new T.Mesh(new T.PlaneGeometry(1.8, 0.9), new T.MeshBasicMaterial({ color: 0x9fe0ee })); w.rotation.x = -Math.PI / 2; w.position.set(a + 1, 1.07, -(b + 0.55)); g.add(w); });
+    [[u0 + 5.2, v0 + 6], [u0 + 5.9, v0 + 6.6], [u0 + 5, v0 + 7.1]].forEach(q => { const r = sombra(new T.Mesh(new T.DodecahedronGeometry(0.45), mat.piedra)); r.position.set(q[0], 0.5, -q[1]); g.add(r); });
+    [[u0 - 1.5, v0 + 1], [u0 - 1.8, v0 + 6], [u0 - 1.4, v1 - 1], [u0 + 3, v1 + 1.6], [u1 - 1, v1 + 1.8], [u0 + 4.6, v0 - 1.6], [u1 - 0.5, v0 - 1.8], [u0 + 5.5, v0 + 4]].forEach((q, i) => {
+      const h = 5 + (i % 3); const t = sombra(new T.Mesh(new T.CylinderGeometry(0.14, 0.2, h * 0.4, 6), mat.maderaOscura)); t.position.set(q[0], h * 0.2, -q[1]); g.add(t);
+      const c = sombra(new T.Mesh(new T.ConeGeometry(1.3, h * 0.8, 8), mat.pino)); c.position.set(q[0], h * 0.4 + h * 0.4, -q[1]); g.add(c); });
+  })(fase1, D.modulos[4][1], D.modulos[4][2], D.modulos[4][3], D.modulos[4][4]);
   // rótulo dorado de marca y pérgola de entrada en las oficinas
   (function () {
     const o = D.modulos[0];
@@ -309,7 +327,7 @@
     const k = (ancho || 26) / 26 * 0.13; s.scale.set(k, k * 112 / 512, 1); s.position.set(u, y, -v); s.renderOrder = 5; grupo.add(s); return s;
   }
   rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Oficinas Magno', 88, 78, 10, 30); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
-  rotulo(fase1, 'Depósito de riego', 70, 20, 9, 30); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Recuperación', 74, 44, 8); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
+  rotulo(fase1, 'Depósito de riego', 70, 20, 9, 30); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Recuperación', 74, 44, 8); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
   rotulo(fase2, 'Campo 2', 172, -45, 9); rotulo(soloFase1, 'Fase 2 · parcela sur', 165, -50, 12, 34); rotulo(escena, 'Marbella Football Center', 262, 20, 16, 42);
 
   // ---- cámara: órbita con el dedo o el ratón, y recorrido guiado ----
@@ -319,6 +337,7 @@
     { n: 'Sede Magno', p: [58, 9, -112], t: [86, 2, -66], d: 'Oficinas de Magno y vestuarios en módulos de madera desmontables, junto al campo.' },
     { n: 'Gimnasio', p: [88.5, 2.1, -27.2], t: [87.6, 1.5, -47], d: 'Gimnasio de madera y cristal con pista de sprint, racks, bicicletas y máquinas, con vistas al campo.' },
     { n: 'Recuperación', p: [69.2, 2.2, -39.2], t: [76.5, 0.4, -46.5], d: 'Piscina, vaso de contraste y camillas de fisioterapia.' },
+    { n: 'Zona nórdica', p: [49, 11, -29], t: [61.5, 1, -45], d: 'Saunas de madera, baños fríos y tina caliente al aire libre, entre pinos, como en Suecia y Noruega.' },
     { n: 'Campo 1', p: [103, 6, -4], t: [160, 0, -58], d: 'Césped natural, 105 × 68 m, divisible en dos de fútbol 7. Cuatro torres de luz móviles.' },
     { n: 'Grada', p: [150, 5, -52], t: [151, 2, -15], d: 'Grada móvil de 250 plazas en la banda sur.' },
     { n: 'Riego', p: [44, 9, 6], t: [70, 2, -20], d: 'Agua regenerada: toma en el camino oeste, depósito desmontable y bombeo.' },

@@ -67,6 +67,7 @@
     fila(['Retribuir al 8 % el capital de la fase 1 (' + mill(C.total_compra) + ')', { v: eur(0.08 * C.total_compra) }]),
     fila(['Umbral anual con compra del suelo', { v: eur(C.umbral_compra) }], 'total')].join('');
 
+  $('t-horas').tBodies[0].innerHTML = [['Fútbol 7, 60 minutos, hasta 5 jugadores', 350], ['Fútbol 11, 60 minutos', 1200]].map(p => fila([p[0], { v: eur(p[1]) }, { v: new Intl.NumberFormat('es-ES').format(Math.ceil(C.coste_anual / p[1])) }])).join('');
   const t = C.tramos;
   $('t-tramos').tBodies[0].innerHTML = [
     fila(['Promotor', { v: eur(t.previa) }, 'Estudios, topográfico, proyecto de actuación, expediente de agua y asesores', 'Ya comprometido']),

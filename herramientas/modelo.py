@@ -31,6 +31,14 @@ FUENTES = {
         ("CYPE: envolvente de centro de transformación, 6.077 €", "https://generadordeprecios.info/espacios_urbanos/Instalaciones/Urbanas/Centros_de_transformacion/Centro_de_transformacion_prefabricado.html")]),
     "estimacion": ("Estimación propia, sin fuente publicada: pedir presupuesto", []),
     "nivel": ("Estimación propia para el nivel de acabado de las fotos de referencia: pedir presupuesto", []),
+    "madera": ("Estimación propia por encima del rango publicado de vivienda modular de madera (600–1.200 €/m²), por uso público y acabado alto", [
+        ("Idealista: modular de madera desde 1.200 €/m²", "https://www.idealista.com/news/node/817410"),
+        ("Habitissimo: prefabricada llave en mano, unos 800 €/m²", "https://www.habitissimo.es/presupuestos/construir-casa-prefabricada-llave-en-mano")]),
+    "spa": ("Referencia francesa de spa de hotel de cuatro estrellas: 2.800 €/m² en zona seca y 6.500 €/m² en zona húmeda", [
+        ("L'Hôtellerie Restauration", "https://www.lhotellerie-restauration.fr/sos-experts/1-5-combien-coute-un-spa")]),
+    "nordico": ("Precios de catálogo doméstico: sauna exterior de 5.000 a 22.000 €, tina nórdica de 5.400 a 7.400 €; la versión de uso público cuesta más", [
+        ("Haven of Heat", "https://havenofheat.com/es/blogs/sauna-guides/best-outdoor-sauna-for-every-budget-2024-edition"),
+        ("Skargards", "https://www.skargards.com/ie/hottub/configurator/")]),
     "gimnasio": ("Licitaciones de equipamiento de gimnasio municipal: 258.669 € y 366.137 €", [
         ("Torrevieja", "https://www.elperiodic.com/torrevieja/ayuntamiento-torrevieja-invierte-258669-euros-adquision-nuva-maquinaria-para-gimnasio-municipal-ciudad-deportiva_934984")]),
     "maquinaria": ("Mercado de ocasión: segadora triplex Toro Reelmaster de 20.000 a 37.700 €; aireadora Verti-Drain usada, 18.500 $", [
@@ -72,9 +80,11 @@ OBRA1 = [
     ("Campo de fútbol 11 de césped natural con drenaje y riego", 240000, 300000, 450000, "campo", "Suelo mejorado; sobre arena, de 450.000 a 600.000 €"),
     ("Movimiento de tierras y taludes de una plataforma", 70000, 120000, 220000, "tierras", "Pendiente de topográfico"),
     ("Cuatro torres de luz LED móviles", 50000, 80000, 120000, "torres", "Alternativa: alquiler por temporada"),
-    ("Módulos de madera: oficinas de Magno y vestuarios (372 m²)", 260000, 353000, 450000, "modulos", "700 / 950 / 1.200 €/m² instalado"),
-    ("Gimnasio de madera y cristal con pista de sprint (300 m²)", 270000, 390000, 540000, "nivel", "900 / 1.300 / 1.800 €/m²"),
-    ("Zona de recuperación con piscina y vaso de contraste (150 m²)", 300000, 390000, 570000, "nivel", "Módulo a 1.800 €/m² más vasos prefabricados y sala técnica"),
+    ("Módulos de madera de alta calidad: oficinas de Magno y vestuarios (372 m²)", 409000, 558000, 744000, "madera", "1.100 / 1.500 / 2.000 €/m² instalado"),
+    ("Gimnasio modular de madera y cristal con pista de sprint (300 m²)", 390000, 540000, 720000, "madera", "1.300 / 1.800 / 2.400 €/m²"),
+    ("Pabellón de recuperación: piscina, vaso de contraste y fisioterapia (150 m²)", 450000, 675000, 975000, "spa", "3.000 / 4.500 / 6.500 €/m² de zona húmeda"),
+    ("Zona nórdica exterior: dos saunas de madera, baños fríos, tina caliente y tarima", 90000, 130000, 190000, "nordico", "Todo en cabinas y vasos prefabricados"),
+    ("Jardinería, caminos, iluminación exterior y rotulación", 60000, 100000, 160000, "estimacion", ""),
     ("Grada desmontable de 250 plazas", 46000, 58000, 80000, "grada", "185 €/plaza más preparación"),
     ("Agua regenerada: punto de entrega, depósito, bombeo e ingeniería", 150000, 220000, 330000, "agua", "Punto de entrega 140.000 €, depósito y bombeo 60.000 €, ingeniería 20.000 €"),
     ("Aparcamiento y viales de zahorra (2.000 m²)", 30000, 44000, 60000, "estimacion", "22 €/m²"),
@@ -92,7 +102,7 @@ OBRA2 = [
     ("Segundo campo de fútbol 11 de césped natural", 240000, 300000, 450000, "campo", ""),
     ("Movimiento de tierras y taludes", 70000, 120000, 220000, "tierras", ""),
     ("Cuatro torres de luz LED móviles", 50000, 80000, 120000, "torres", ""),
-    ("Módulos: segundos vestuarios y almacén de jardinería (336 m²)", 235000, 302000, 386000, "modulos", ""),
+    ("Módulos de madera: segundos vestuarios y almacén de jardinería (336 m²)", 370000, 504000, 672000, "madera", "1.100 / 1.500 / 2.000 €/m²"),
     ("Segunda grada desmontable de 250 plazas", 46000, 58000, 80000, "grada", ""),
     ("Ampliación de riego y bombeo", 20000, 30000, 50000, "estimacion", ""),
     ("Vallado de la parcela sur, redes y servicios", 45000, 65000, 95000, "vallado", ""),
@@ -123,9 +133,9 @@ MANT2_EXTRA = [
     ("Materiales, renovación y agua del segundo campo", 35700, "mant"),
 ]
 RECINTO = [
-    ("Electricidad de módulos, piscinas e iluminación", 45000, "estimacion"),
+    ("Electricidad de módulos, piscinas, saunas e iluminación", 50000, "estimacion"),
     ("Tratamiento de agua y mantenimiento de las piscinas", 8000, "estimacion"),
-    ("Mantenimiento de módulos, equipos e instalaciones", 15000, "estimacion"),
+    ("Mantenimiento de módulos, madera exterior, equipos y jardinería", 25000, "estimacion"),
     ("Limpieza", 18000, "estimacion"),
     ("Seguros", 12000, "estimacion"),
     ("Seguridad y alarmas", 8000, "estimacion"),
@@ -138,7 +148,8 @@ REPOSICION = [  # (elemento, coste, vida en años, fuente)
     ("Torres de luz LED", 80000, 10, "torres"),
     ("Equipamiento de gimnasio y recuperación", 300000, 10, "gimnasio"),
     ("Depuración y climatización de las piscinas", 120000, 15, "nivel"),
-    ("Renovación interior de módulos", 60000, 12, "modulos"),
+    ("Renovación interior de módulos y tratamiento de la madera", 100000, 10, "madera"),
+    ("Saunas, baños fríos y tina caliente", 80000, 10, "nordico"),
     ("Grada", 58000, 20, "grada"),
 ]
 
