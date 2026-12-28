@@ -50,6 +50,11 @@ EQUIPOS = [
     ("Análisis", "Chalecos GPS", "", 10, 900, False),
     ("Análisis", "Servidor y almacenamiento de vídeo", "", 1, 4000, False),
     ("Análisis", "Butacas y mobiliario para diez plazas", "", 1, 8000, False),
+    ("Porterías y material de campo", "Juegos de porterías de fútbol 11 de aluminio, móviles, con ruedas y contrapeso antivuelco", "", 2, 5000, False),
+    ("Porterías y material de campo", "Juegos de porterías de fútbol 7 de aluminio, móviles, con ruedas y contrapeso", "", 2, 3000, False),
+    ("Porterías y material de campo", "Porterías de entrenamiento de 3 × 2 m de aluminio", "", 4, 1100, False),
+    ("Porterías y material de campo", "Redes de repuesto, contrapesos adicionales y carros de transporte", "", 1, 2000, False),
+    ("Porterías y material de campo", "Balones, conos, picas, maniquíes, petos y banquillos móviles", "", 1, 6000, False),
     ("Cámaras y dron", "Cámaras 4K motorizadas en mástiles móviles alrededor del campo", "", 4, 6000, False),
     ("Cámaras y dron", "Cámaras panorámicas tácticas de seguimiento automático", "", 2, 5000, False),
     ("Cámaras y dron", "Cámaras de alta velocidad para técnica y carrera", "", 2, 4000, False),
@@ -89,7 +94,7 @@ SERVICIO = dict(personal=sum(n * b * SS for _, n, b in _dep), plataforma=12000, 
 
 if __name__ == "__main__":
     f = lambda x: f"{x:,.0f}".replace(",", ".")
-    for z in ("Gimnasio", "Fisioterapia", "Crioterapia", "Readaptación", "Análisis", "Cámaras y dron", "Nutrición, preparación física y psicología"): print(z, f(total(z)))
+    for z in ("Gimnasio", "Fisioterapia", "Crioterapia", "Readaptación", "Análisis", "Cámaras y dron", "Nutrición, preparación física y psicología", "Porterías y material de campo"): print(z, f(total(z)))
     print("gimnasio visto", f(total("Gimnasio", True)), "añadido", f(total("Gimnasio", False)), "TOTAL", f(total()), "m2", M2, "personal", f(COSTE_PERSONAL), "gastos", f(COSTE_GASTOS))
     # servicio anual a distancia: lo que cuesta y cuántos jugadores lo pagan
     for k in SERVICIO: print(k, f(SERVICIO[k]) if not isinstance(SERVICIO[k], list) else SERVICIO[k])

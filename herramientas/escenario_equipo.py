@@ -3,7 +3,7 @@ Todo lo que no es dato real es hipótesis editable. Genera modelo/Escenario_equi
 from openpyxl import Workbook
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import equipamiento as EQ, modelo as _m
+import equipamiento as EQ, modelo as _m, invierno as INV
 _c = _m.calcular()
 
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
@@ -38,6 +38,10 @@ LINEAS = [("Campo propio, volumen real de 2026", [63360, 63360, 63360], 1.0, "13
           ("Comisiones de coches", [15000, 30000, 50000], 1.0, ""),
           ("Chef y reservas", [5000, 10000, 15000], 1.0, ""),
           ("Eventos", [0, 56000, 112000], 0.60, "0 / 1 / 2 eventos como el de 2026")]
+for _n, _r, _h in (("Entrenamiento de cantera en grupos, invierno", INV.RES_C, "6 / 10 / 15 horas de campo a la semana; 30 € por jugador"),
+                   ("Torneos de invierno", INV.RES_T, "2 / 6 / 10 torneos")):
+    LINEAS.append((_n, [r["ingreso"] for r in _r], None, _h, [r["margen"] for r in _r]))
+_mar = lambda l, i: l[4][i] if l[2] is None else l[1][i] * l[2]
 VARIABLE = 0.10      # parte del margen que cobra el equipo como variable
 CAPITAL, RETORNO = _c["total_compra"], 0.08
 
@@ -45,7 +49,7 @@ def calc():
     fijo = sum(c for _, c in EQUIPO) + sum(c for _, c in CENTRO)
     esc = []
     for i in range(3):
-        ing = sum(l[1][i] for l in LINEAS); mar = sum(l[1][i] * l[2] for l in LINEAS)
+        ing = sum(l[1][i] for l in LINEAS); mar = sum(_mar(l, i) for l in LINEAS)
         esc.append(dict(ingreso=ing, margen=mar, variable=mar * VARIABLE, resultado=mar * (1 - VARIABLE) - fijo))
     return fijo, esc
 
@@ -55,7 +59,7 @@ if __name__ == "__main__":
     for a in REAL: t = sum(REAL[a]); print(a, f(t), "may-jul", f(sum(REAL[a][4:7])), round(sum(REAL[a][4:7]) / t * 100), "%")
     print("equipo", f(sum(c for _, c in EQUIPO)), "centro", f(sum(c for _, c in CENTRO)), "fijo", f(fijo), "mes", f(fijo / 12))
     for n, e in zip(("prudente", "base", "alto"), esc): print(n, {k: f(v) for k, v in e.items()}, "tras 8%", f(e["resultado"] - CAPITAL * RETORNO))
-    for l in LINEAS: print(l[0], [f(x * l[2]) for x in l[1]])
+    for l in LINEAS: print(l[0], [f(_mar(l, i)) for i in range(3)])
     print("equilibrio margen", f(fijo / (1 - VARIABLE)), "con retorno", f((fijo + CAPITAL * RETORNO) / (1 - VARIABLE)))
     for a in (2025, 2026):
         c = CONCEPTO[a]["Campo"]; print(a, "ahorro campo 50/65/80", [f(c * p) for p in (.5, .65, .8)])
@@ -71,7 +75,7 @@ if __name__ == "__main__":
     for n, c in CENTRO + EQUIPO: ws.append([n, round(c), f"=B{ws.max_row + 1}/12"])
     ws.append(["Total", f"=SUM(B2:B{ws.max_row})", f"=SUM(C2:C{ws.max_row})"])
     ws = wb.create_sheet("Escenario de equipo"); ws.append(["Línea", "Margen", "Prudente", "Base", "Alto", "Hipótesis"])
-    for l in LINEAS: ws.append([l[0], l[2]] + l[1] + [l[3]])
+    for l in LINEAS: ws.append([l[0], 1.0] + [round(_mar(l, i)) for i in range(3)] + [l[3]] if l[2] is None else [l[0], l[2]] + l[1] + [l[3]])
     n = ws.max_row
     ws.append(["Margen que queda"] + [""] + [f"=SUMPRODUCT($B2:$B{n},{c}2:{c}{n})" for c in "CDE"])
     ws.append(["Variable del equipo", VARIABLE] + [f"={c}{n + 1}*$B{n + 2}" for c in "CDE"])

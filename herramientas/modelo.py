@@ -5,7 +5,7 @@ Las fuentes son extractos de buscador: hay que comprobarlas en origen antes de c
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import equipamiento as EQ
+import equipamiento as EQ, invierno as INV
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -32,6 +32,8 @@ FUENTES = {
         ("Derechos de acometida", "https://tarifasgasluz.com/faq/derechos-acometida"),
         ("CYPE: envolvente de centro de transformación, 6.077 €", "https://generadordeprecios.info/espacios_urbanos/Instalaciones/Urbanas/Centros_de_transformacion/Centro_de_transformacion_prefabricado.html")]),
     "estimacion": ("Estimación propia, sin fuente publicada: pedir presupuesto", []),
+    "porterias": ("Precio orientativo propio; referencias de tienda: juego de dos porterías móviles de fútbol 7 a 2.192 € y portería de aluminio de 3 × 2 m a 1.095 €", [
+        ("Decathlon, porterías de fútbol", "https://www.decathlon.es/es/deportes/futbol/porterias")]),
     "equipos": ("Precio orientativo propio máquina a máquina: los fabricantes no publican tarifa; pedir ofertas", [
         ("Cinta antigravedad: de 30.000 a 60.000 dólares", "https://exercisepick.com/how-much-is-an-alter-g-treadmill/")]),
     "nivel": ("Estimación propia para el nivel de acabado de las fotos de referencia: pedir presupuesto", []),
@@ -102,6 +104,7 @@ EQUIPO1 = [
     ("Fisioterapia y crioterapia", round((EQ.total("Fisioterapia") + EQ.total("Crioterapia")) * 0.85), EQ.total("Fisioterapia") + EQ.total("Crioterapia"), round((EQ.total("Fisioterapia") + EQ.total("Crioterapia")) * 1.25), "equipos", ""),
     ("Readaptación y sala de análisis de rendimiento", round((EQ.total("Readaptación") + EQ.total("Análisis")) * 0.85), EQ.total("Readaptación") + EQ.total("Análisis"), round((EQ.total("Readaptación") + EQ.total("Análisis")) * 1.25), "equipos", ""),
     ("Cámaras, drones y departamento de nutrición, preparación física y psicología", round((EQ.total("Cámaras y dron") + EQ.total("Nutrición, preparación física y psicología")) * 0.85), EQ.total("Cámaras y dron") + EQ.total("Nutrición, preparación física y psicología"), round((EQ.total("Cámaras y dron") + EQ.total("Nutrición, preparación física y psicología")) * 1.25), "equipos", ""),
+    ("Porterías móviles de fútbol 11 y fútbol 7 y material de campo", round(EQ.total("Porterías y material de campo") * 0.85), EQ.total("Porterías y material de campo"), round(EQ.total("Porterías y material de campo") * 1.25), "porterias", "Dos juegos de fútbol 11, dos de fútbol 7 y cuatro de entrenamiento"),
     ("Mobiliario de oficinas, recepción e informática", 30000, 45000, 70000, "estimacion", ""),
     ("Maquinaria de mantenimiento de césped", 80000, 110000, 220000, "maquinaria", "Parte de ocasión"),
 ]
@@ -115,6 +118,7 @@ OBRA2 = [
     ("Vallado de la parcela sur, redes y servicios", 45000, 65000, 95000, "vallado", ""),
 ]
 EQUIPO2 = [
+    ("Porterías móviles de fútbol 11 y fútbol 7 para el segundo campo", 17300, 20400, 25500, "porterias", ""),
     ("Equipamiento de vestuarios y maquinaria adicional", 20000, 35000, 60000, "estimacion", ""),
 ]
 PCT = {"honorarios": (0.05, 0.07, 0.10), "icio": (0.045, 0.05, 0.055), "prestacion": (0.01, 0.10, 0.10), "contingencia": (0.08, 0.12, 0.18)}
@@ -346,7 +350,7 @@ def excel(c):
 if __name__ == "__main__":
     c = calcular()
     excel(c)
-    salida = dict(c, servicio=EQ.SERVICIO, equipos=EQ.EQUIPOS, espacios=EQ.ESPACIOS, personal=[(n, k, b, k * b * EQ.SS) for n, k, b in EQ.PERSONAL], obra1=OBRA1, equipo1=EQUIPO1, obra2=OBRA2, equipo2=EQUIPO2, mant1=MANT1, mant2extra=MANT2_EXTRA, recinto_l=RECINTO,
+    salida = dict(c, invierno=INV.DATOS, servicio=EQ.SERVICIO, equipos=EQ.EQUIPOS, espacios=EQ.ESPACIOS, personal=[(n, k, b, k * b * EQ.SS) for n, k, b in EQ.PERSONAL], obra1=OBRA1, equipo1=EQUIPO1, obra2=OBRA2, equipo2=EQUIPO2, mant1=MANT1, mant2extra=MANT2_EXTRA, recinto_l=RECINTO,
                   reposicion=REPOSICION, fuentes=FUENTES, pct=PCT, precio_m2=PRECIO_M2)
     with open(os.path.join(RAIZ, "presentacion", "cifras.js"), "w", encoding="utf8") as f:
         f.write("// Generado por herramientas/modelo.py: no editar a mano.\nwindow.CIFRAS = " + json.dumps(salida, ensure_ascii=False) + ";\n")
