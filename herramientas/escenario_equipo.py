@@ -14,12 +14,15 @@ EQUIPO = [("Dirección (promotor), 45.000 € brutos", 45000 * SS),
           ("Responsable de marketing, 30.000 € brutos", 30000 * SS),
           ("Contenido y redes, 24.000 € brutos", 24000 * SS),
           ("Recepción y administración, 22.000 € brutos", 22000 * SS),
+          ("Dos fisioterapeutas, 26.000 € brutos cada uno", 2 * 26000 * SS),
+          ("Readaptador y preparador físico, 28.000 € brutos", 28000 * SS),
+          ("Analista de rendimiento, 26.000 € brutos", 26000 * SS),
           ("Presupuesto de marketing y captación", 40000),
           ("Renting de dos furgonetas, seguro y combustible", 29600),
           ("Programas, telefonía, gestoría y viajes", 25000)]
 CENTRO = [("Mantenimiento del campo: jardineros, productos, agua y maquinaria", 96800),
-          ("Recinto: electricidad, piscinas, madera, limpieza, seguros, seguridad y tributos", 126000),
-          ("Reserva de reposición", 94900)]
+          ("Recinto: electricidad, piscinas, madera, licencias, limpieza, seguros, seguridad y tributos", 172000),
+          ("Reserva de reposición", 131570)]
 # (línea, [prudente, base, alto] de ingreso, margen que queda en la empresa, hipótesis)
 # Tarifas publicadas del folleto de sesiones individuales de MFC (sin IVA, por 60 minutos)
 TARIFAS = {"Marbella Football Center": (350, 1200), "La Quinta": (380, 1300), "Banús": (250, 900), "Estepona": (250, 900), "Atalaya": (250, 900)}
@@ -35,7 +38,7 @@ LINEAS = [("Campo propio, volumen real de 2026", [63360, 63360, 63360], 1.0, "13
           ("Chef y reservas", [5000, 10000, 15000], 1.0, ""),
           ("Eventos", [0, 56000, 112000], 0.60, "0 / 1 / 2 eventos como el de 2026")]
 VARIABLE = 0.10      # parte del margen que cobra el equipo como variable
-CAPITAL, RETORNO = 8921485, 0.08
+CAPITAL, RETORNO = 9782279, 0.08
 
 def calc():
     fijo = sum(c for _, c in EQUIPO) + sum(c for _, c in CENTRO)
@@ -59,7 +62,7 @@ if __name__ == "__main__":
     for n, e in zip(("prudente", "base", "alto"), esc):
         falta = max(0, -e["resultado"]) / (1 - VARIABLE); print(n, "horas extra F7", f(falta / F7), "F11", f(falta / F11))
         falta = max(0, CAPITAL * RETORNO - e["resultado"]) / (1 - VARIABLE); print("   con retorno F7", f(falta / F7), "F11", f(falta / F11))
-    print("recinto solo: F7", f(317700 / F7), "F11", f(317700 / F11))
+    print("recinto solo: F7", f(400370 / F7), "F11", f(400370 / F11))
     wb = Workbook(); ws = wb.active; ws.title = "Facturación real"
     ws.append(["Base sin IVA"] + MESES + ["Total"])
     for a in REAL: ws.append([a] + REAL[a] + [f"=SUM(B{ws.max_row + 1}:M{ws.max_row + 1})"])

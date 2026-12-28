@@ -44,12 +44,13 @@ MODULOS = [                          # fase 1: sede Magno, junto al campo 1
     ("Gimnasio", 82, 94, 26, 51),
     ("Recuperación", 68, 80, 38, 50.5),
     ("Sauna y baños", 56, 66, 38, 50.5),
+    ("Salud y rendimiento", 68, 80, 20.5, 36.3),
 ]
 MODULOS2 = [("Vestuarios 2", 112, 124, -40, -22), ("Almacén y jardinería", 112, 124, -18, -8)]
 GRADA1 = (130, 173, 14.5, 18.5)
 GRADA2 = (128.5, 132.5, -70, -27)
 APARCAMIENTO = (44, 76, 58, 88)
-DEPOSITO = (70, 20, 5.5)            # centro u, v y radio
+DEPOSITO = (57, 25, 5.5)            # centro u, v y radio
 PEAR = (-8, 40)                      # punto de entrega de agua (posición orientativa)
 TORRES1 = [(95, 18), (95, 90), (206, 18), (206, 90)]
 TORRES2 = [(135, -99), (209, -99), (135, 10), (209, 10)]

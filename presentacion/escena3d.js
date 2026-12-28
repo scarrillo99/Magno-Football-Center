@@ -190,6 +190,7 @@
   gimnasio(fase1, D.modulos[2][1], D.modulos[2][2], D.modulos[2][3], D.modulos[2][4]);
   recuperacion(fase1, D.modulos[3][1], D.modulos[3][2], D.modulos[3][3], D.modulos[3][4]);
   D.modulos2.forEach(m => modulo(fase2, m[1], m[2], m[3], m[4]));
+  modulo(fase1, D.modulos[5][1], D.modulos[5][2], D.modulos[5][3], D.modulos[5][4]);
   // zona nórdica exterior: saunas de madera, baños fríos y tina caliente sobre tarima, entre pinos
   (function (g, u0, u1, v0, v1) {
     plano(g, u0, u1, v0, v1, mat.tarima, 0.24);
@@ -327,7 +328,7 @@
     const k = (ancho || 26) / 26 * 0.13; s.scale.set(k, k * 112 / 512, 1); s.position.set(u, y, -v); s.renderOrder = 5; grupo.add(s); return s;
   }
   rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Oficinas Magno', 88, 78, 10, 30); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
-  rotulo(fase1, 'Depósito de riego', 70, 20, 9, 30); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Recuperación', 74, 44, 8); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
+  rotulo(fase1, 'Depósito de riego', 57, 25, 9, 30); rotulo(fase1, 'Fisioterapia y análisis', 74, 28, 8, 30); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Recuperación', 74, 44, 8); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
   rotulo(fase2, 'Campo 2', 172, -45, 9); rotulo(soloFase1, 'Fase 2 · parcela sur', 165, -50, 12, 34); rotulo(escena, 'Marbella Football Center', 262, 20, 16, 42);
 
   // ---- cámara: órbita con el dedo o el ratón, y recorrido guiado ----
@@ -337,10 +338,11 @@
     { n: 'Sede Magno', p: [58, 9, -112], t: [86, 2, -66], d: 'Oficinas de Magno y vestuarios en módulos de madera desmontables, junto al campo.' },
     { n: 'Gimnasio', p: [88.5, 2.1, -27.2], t: [87.6, 1.5, -47], d: 'Gimnasio de madera y cristal con pista de sprint, racks, bicicletas y máquinas, con vistas al campo.' },
     { n: 'Recuperación', p: [69.2, 2.2, -39.2], t: [76.5, 0.4, -46.5], d: 'Piscina, vaso de contraste y camillas de fisioterapia.' },
+    { n: 'Salud y rendimiento', p: [56, 8, -14], t: [74, 2, -29], d: 'Fisioterapia con cuatro camillas, crioterapia, readaptación y sala de análisis de rendimiento.' },
     { n: 'Zona nórdica', p: [49, 11, -29], t: [61.5, 1, -45], d: 'Saunas de madera, baños fríos y tina caliente al aire libre, entre pinos, como en Suecia y Noruega.' },
     { n: 'Campo 1', p: [103, 6, -4], t: [160, 0, -58], d: 'Césped natural, 105 × 68 m, divisible en dos de fútbol 7. Cuatro torres de luz móviles.' },
     { n: 'Grada', p: [150, 5, -52], t: [151, 2, -15], d: 'Grada móvil de 250 plazas en la banda sur.' },
-    { n: 'Riego', p: [44, 9, 6], t: [70, 2, -20], d: 'Agua regenerada: toma en el camino oeste, depósito desmontable y bombeo.' },
+    { n: 'Riego', p: [36, 9, -2], t: [57, 2, -25], d: 'Agua regenerada: toma en el camino oeste, depósito desmontable y bombeo.' },
     { n: 'Línea eléctrica', p: [-14, 46, 96], t: [70, 8, 30], d: 'Bajo la línea no hay campos ni módulos. La anchura de la franja la fija la compañía.' },
     { n: 'Fase 2', p: [286, 96, 136], t: [158, 0, 14], d: 'Segundo campo en la parcela sur, con sus vestuarios y una segunda grada.', fase: 2 },
   ];

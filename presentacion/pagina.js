@@ -2,7 +2,7 @@
 (function () {
   const C = window.CIFRAS; if (!C) return;
   const $ = id => document.getElementById(id);
-  const eur = n => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' €';
+  const eur = n => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' €';
   const mill = n => new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n / 1e6) + ' M€';
   const fila = (celdas, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' + celdas.map(c => typeof c === 'object' ? '<td class="d">' + c.v + '</td>' : '<td>' + c + '</td>').join('') + '</tr>';
   const fuente = k => C.fuentes[k] ? C.fuentes[k][0] : '';
@@ -68,6 +68,16 @@
     fila(['Umbral anual con compra del suelo', { v: eur(C.umbral_compra) }], 'total')].join('');
 
   $('t-horas').tBodies[0].innerHTML = [['Fútbol 7, 60 minutos, hasta 5 jugadores', 350], ['Fútbol 11, 60 minutos', 1200]].map(p => fila([p[0], { v: eur(p[1]) }, { v: new Intl.NumberFormat('es-ES').format(Math.ceil(C.coste_anual / p[1])) }])).join('');
+  (function () {
+    const zonas = ['Gimnasio', 'Fisioterapia', 'Crioterapia', 'Readaptación', 'Análisis'], tz = z => C.equipos.filter(e => e[0] === z).reduce((a, e) => a + e[3] * e[4], 0);
+    const txt = { 'Gimnasio': '300 m² de madera y cristal: jaulas, peso libre, máquinas, cardio, pista de sprint y medición de fuerza.', 'Fisioterapia': 'Cuatro camillas a la vez, con tecarterapia, ondas de choque, láser y ecógrafo.', 'Crioterapia': 'Cabina de cuerpo entero y crioterapia localizada.', 'Readaptación': 'Cinta antigravedad y dinamómetro isocinético para volver de una lesión con datos.', 'Análisis': 'Sala para diez personas con pantalla grande, puestos de analista, grabación del campo y GPS.' };
+    $('r-zonas').innerHTML = zonas.map(z => '<div class="tarjeta"><span class="etq">' + z + '</span><span class="cifra">' + eur(tz(z)) + '</span><p>' + txt[z] + '</p></div>').join('');
+    const r = []; zonas.forEach(z => { r.push(fila(['<strong>' + z + '</strong>', '', { v: '' }, { v: '' }, { v: eur(tz(z)) }], 'total'));
+      C.equipos.filter(e => e[0] === z).forEach(e => r.push(fila([e[1] + (z === 'Gimnasio' && !e[5] ? '<small>Añadido sobre lo visto en las fotos</small>' : ''), e[2], { v: e[3] }, { v: eur(e[4]) }, { v: eur(e[3] * e[4]) }]))); });
+    r.push(fila(['Total equipamiento', '', { v: '' }, { v: '' }, { v: eur(C.equipos.reduce((a, e) => a + e[3] * e[4], 0)) }], 'total'));
+    $('t-equipos').tBodies[0].innerHTML = r.join('');
+    $('t-personal').tBodies[0].innerHTML = C.personal.map(p => fila([p[0], { v: p[1] }, { v: eur(p[3]) }])).join('') + fila(['Total', { v: '' }, { v: eur(C.personal.reduce((a, p) => a + p[3], 0)) }], 'total');
+  })();
   const t = C.tramos;
   $('t-tramos').tBodies[0].innerHTML = [
     fila(['Promotor', { v: eur(t.previa) }, 'Estudios, topográfico, proyecto de actuación, expediente de agua y asesores', 'Ya comprometido']),
