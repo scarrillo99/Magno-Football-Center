@@ -87,7 +87,7 @@ OBRA1 = [
     ("Módulos de madera de alta calidad: oficinas de Magno y vestuarios (372 m²)", 409000, 558000, 744000, "madera", "1.100 / 1.500 / 2.000 €/m² instalado"),
     ("Gimnasio modular de madera y cristal con pista de sprint (300 m²)", 390000, 540000, 720000, "madera", "1.300 / 1.800 / 2.400 €/m²"),
     ("Pabellón de recuperación: piscina, vaso de contraste y fisioterapia (150 m²)", 450000, 675000, 975000, "spa", "3.000 / 4.500 / 6.500 €/m² de zona húmeda"),
-    ("Pabellón de salud y rendimiento: fisioterapia, crioterapia, readaptación y análisis (190 m²)", 266000, 342000, 456000, "madera", "1.400 / 1.800 / 2.400 €/m²"),
+    ("Pabellón de salud y rendimiento: fisioterapia, crioterapia, readaptación, análisis y despachos (260 m²)", 364000, 468000, 624000, "madera", "1.400 / 1.800 / 2.400 €/m²"),
     ("Zona nórdica exterior: dos saunas de madera, baños fríos, tina caliente y tarima", 90000, 130000, 190000, "nordico", "Todo en cabinas y vasos prefabricados"),
     ("Jardinería, caminos, iluminación exterior y rotulación", 60000, 100000, 160000, "estimacion", ""),
     ("Grada desmontable de 250 plazas", 46000, 58000, 80000, "grada", "185 €/plaza más preparación"),
@@ -101,6 +101,7 @@ EQUIPO1 = [
     ("Equipamiento de gimnasio de última generación", round(EQ.total("Gimnasio") * 0.85), EQ.total("Gimnasio"), round(EQ.total("Gimnasio") * 1.25), "equipos", "Desglose máquina a máquina"),
     ("Fisioterapia y crioterapia", round((EQ.total("Fisioterapia") + EQ.total("Crioterapia")) * 0.85), EQ.total("Fisioterapia") + EQ.total("Crioterapia"), round((EQ.total("Fisioterapia") + EQ.total("Crioterapia")) * 1.25), "equipos", ""),
     ("Readaptación y sala de análisis de rendimiento", round((EQ.total("Readaptación") + EQ.total("Análisis")) * 0.85), EQ.total("Readaptación") + EQ.total("Análisis"), round((EQ.total("Readaptación") + EQ.total("Análisis")) * 1.25), "equipos", ""),
+    ("Cámaras, drones y departamento de nutrición, preparación física y psicología", round((EQ.total("Cámaras y dron") + EQ.total("Nutrición, preparación física y psicología")) * 0.85), EQ.total("Cámaras y dron") + EQ.total("Nutrición, preparación física y psicología"), round((EQ.total("Cámaras y dron") + EQ.total("Nutrición, preparación física y psicología")) * 1.25), "equipos", ""),
     ("Mobiliario de oficinas, recepción e informática", 30000, 45000, 70000, "estimacion", ""),
     ("Maquinaria de mantenimiento de césped", 80000, 110000, 220000, "maquinaria", "Parte de ocasión"),
 ]
@@ -143,7 +144,7 @@ RECINTO = [
     ("Tratamiento de agua y mantenimiento de las piscinas", 8000, "estimacion"),
     ("Mantenimiento de módulos, madera exterior, equipos y jardinería", 25000, "estimacion"),
     ("Limpieza", 18000, "estimacion"),
-    ("Licencias de análisis, consumibles de fisioterapia y mantenimiento de equipos", EQ.COSTE_GASTOS, "estimacion"),
+    ("Licencias de vídeo y seguimiento, consumibles, mantenimiento de equipos y drones", EQ.COSTE_GASTOS, "estimacion"),
     ("Seguros", 12000, "estimacion"),
     ("Seguridad y alarmas", 8000, "estimacion"),
     ("Impuesto de bienes inmuebles, tasas y gestoría", 5000, "estimacion"),
@@ -345,7 +346,7 @@ def excel(c):
 if __name__ == "__main__":
     c = calcular()
     excel(c)
-    salida = dict(c, equipos=EQ.EQUIPOS, espacios=EQ.ESPACIOS, personal=[(n, k, b, k * b * EQ.SS) for n, k, b in EQ.PERSONAL], obra1=OBRA1, equipo1=EQUIPO1, obra2=OBRA2, equipo2=EQUIPO2, mant1=MANT1, mant2extra=MANT2_EXTRA, recinto_l=RECINTO,
+    salida = dict(c, servicio=EQ.SERVICIO, equipos=EQ.EQUIPOS, espacios=EQ.ESPACIOS, personal=[(n, k, b, k * b * EQ.SS) for n, k, b in EQ.PERSONAL], obra1=OBRA1, equipo1=EQUIPO1, obra2=OBRA2, equipo2=EQUIPO2, mant1=MANT1, mant2extra=MANT2_EXTRA, recinto_l=RECINTO,
                   reposicion=REPOSICION, fuentes=FUENTES, pct=PCT, precio_m2=PRECIO_M2)
     with open(os.path.join(RAIZ, "presentacion", "cifras.js"), "w", encoding="utf8") as f:
         f.write("// Generado por herramientas/modelo.py: no editar a mano.\nwindow.CIFRAS = " + json.dumps(salida, ensure_ascii=False) + ";\n")

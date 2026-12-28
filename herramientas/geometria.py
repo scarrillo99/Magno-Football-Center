@@ -44,7 +44,7 @@ MODULOS = [                          # fase 1: sede Magno, junto al campo 1
     ("Gimnasio", 82, 94, 26, 51),
     ("Recuperación", 68, 80, 38, 50.5),
     ("Sauna y baños", 56, 66, 38, 50.5),
-    ("Salud y rendimiento", 68, 80, 20.5, 36.3),
+    ("Salud y rendimiento", 68, 80, 14.6, 36.3),
 ]
 MODULOS2 = [("Vestuarios 2", 112, 124, -40, -22), ("Almacén y jardinería", 112, 124, -18, -8)]
 GRADA1 = (130, 173, 14.5, 18.5)

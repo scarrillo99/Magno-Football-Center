@@ -328,7 +328,9 @@
     const k = (ancho || 26) / 26 * 0.13; s.scale.set(k, k * 112 / 512, 1); s.position.set(u, y, -v); s.renderOrder = 5; grupo.add(s); return s;
   }
   rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Oficinas Magno', 88, 78, 10, 30); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
-  rotulo(fase1, 'Depósito de riego', 57, 25, 9, 30); rotulo(fase1, 'Fisioterapia y análisis', 74, 28, 8, 30); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Recuperación', 74, 44, 8); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
+  rotulo(fase1, 'Depósito de riego', 57, 25, 9, 30); rotulo(fase1, 'Salud y rendimiento', 74, 26, 8, 30);
+  // dron sobre el campo
+  (function () { const g = new T.Group(); g.add(new T.Mesh(new T.BoxGeometry(1.2, 0.3, 1.2), mat.negro)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const h = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.05, 12), mat.acero); h.position.set(q[0], 0.25, q[1]); g.add(h); }); g.position.set(150, 22, -54); fase1.add(g); rotulo(fase1, 'Dron y cámaras', 150, 54, 26, 30); })(); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Recuperación', 74, 44, 8); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
   rotulo(fase2, 'Campo 2', 172, -45, 9); rotulo(soloFase1, 'Fase 2 · parcela sur', 165, -50, 12, 34); rotulo(escena, 'Marbella Football Center', 262, 20, 16, 42);
 
   // ---- cámara: órbita con el dedo o el ratón, y recorrido guiado ----
@@ -338,7 +340,7 @@
     { n: 'Sede Magno', p: [58, 9, -112], t: [86, 2, -66], d: 'Oficinas de Magno y vestuarios en módulos de madera desmontables, junto al campo.' },
     { n: 'Gimnasio', p: [88.5, 2.1, -27.2], t: [87.6, 1.5, -47], d: 'Gimnasio de madera y cristal con pista de sprint, racks, bicicletas y máquinas, con vistas al campo.' },
     { n: 'Recuperación', p: [69.2, 2.2, -39.2], t: [76.5, 0.4, -46.5], d: 'Piscina, vaso de contraste y camillas de fisioterapia.' },
-    { n: 'Salud y rendimiento', p: [56, 8, -14], t: [74, 2, -29], d: 'Fisioterapia con cuatro camillas, crioterapia, readaptación y sala de análisis de rendimiento.' },
+    { n: 'Salud y rendimiento', p: [56, 8, -14], t: [74, 2, -29], d: 'Fisioterapia, crioterapia, readaptación, sala de análisis y despachos de nutrición, preparación física y psicología.' },
     { n: 'Zona nórdica', p: [49, 11, -29], t: [61.5, 1, -45], d: 'Saunas de madera, baños fríos y tina caliente al aire libre, entre pinos, como en Suecia y Noruega.' },
     { n: 'Campo 1', p: [103, 6, -4], t: [160, 0, -58], d: 'Césped natural, 105 × 68 m, divisible en dos de fútbol 7. Cuatro torres de luz móviles.' },
     { n: 'Grada', p: [150, 5, -52], t: [151, 2, -15], d: 'Grada móvil de 250 plazas en la banda sur.' },

@@ -47,20 +47,32 @@ EQUIPOS = [
     ("Readaptación", "Propiocepción, equilibrio y material", "", 1, 10000, False),
     ("Análisis", "Pantalla de gran formato y sonido", "", 1, 12000, False),
     ("Análisis", "Puestos de analista con doble monitor", "", 2, 5000, False),
-    ("Análisis", "Cámaras de grabación automática del campo", "", 1, 15000, False),
-    ("Análisis", "Dron", "", 1, 2500, False),
     ("Análisis", "Chalecos GPS", "", 10, 900, False),
     ("Análisis", "Servidor y almacenamiento de vídeo", "", 1, 4000, False),
     ("Análisis", "Butacas y mobiliario para diez plazas", "", 1, 8000, False),
+    ("Cámaras y dron", "Cámaras 4K motorizadas en mástiles móviles alrededor del campo", "", 4, 6000, False),
+    ("Cámaras y dron", "Cámaras panorámicas tácticas de seguimiento automático", "", 2, 5000, False),
+    ("Cámaras y dron", "Cámaras de alta velocidad para técnica y carrera", "", 2, 4000, False),
+    ("Cámaras y dron", "Cámaras fijas en gimnasio y readaptación", "", 6, 800, False),
+    ("Cámaras y dron", "Drones profesionales 4K con baterías y accesorios", "", 2, 3500, False),
+    ("Cámaras y dron", "Red, grabadores, conmutación y puesto de realización", "", 1, 15000, False),
+    ("Nutrición, preparación física y psicología", "Analizador de composición corporal", "", 1, 12000, False),
+    ("Nutrición, preparación física y psicología", "Analizador de gases para pruebas de esfuerzo", "", 1, 25000, False),
+    ("Nutrición, preparación física y psicología", "Lactato, antropometría y material de test", "", 1, 3000, False),
+    ("Nutrición, preparación física y psicología", "Biofeedback para psicología", "", 1, 6000, False),
+    ("Nutrición, preparación física y psicología", "Equipos de videollamada en tres despachos", "", 3, 2000, False),
+    ("Nutrición, preparación física y psicología", "Mobiliario de tres despachos y sala de test", "", 1, 9000, False),
 ]
 # (espacio, m²)
 ESPACIOS = [("Sala de fisioterapia con cuatro camillas", 60), ("Crioterapia y tecnología de recuperación", 30),
-            ("Sala de readaptación", 60), ("Sala de análisis de rendimiento", 40)]
+            ("Sala de readaptación", 60), ("Sala de análisis de rendimiento", 40),
+            ("Tres despachos: nutrición, preparación física y psicología", 45), ("Sala de test", 25)]
 SS = 1.32
 # (puesto, personas, bruto anual)
-PERSONAL = [("Fisioterapeutas", 2, 26000), ("Readaptador y preparador físico", 1, 28000), ("Analista de rendimiento", 1, 26000)]
+PERSONAL = [("Fisioterapeutas", 2, 26000), ("Readaptador y preparador físico", 1, 28000), ("Analista de rendimiento", 1, 26000),
+            ("Nutricionista deportivo", 1, 26000), ("Psicólogo deportivo", 1, 28000), ("Preparador físico de seguimiento", 1, 28000), ("Operador de vídeo y piloto de dron", 1, 22000)]
 # (gasto anual, importe)
-GASTOS = [("Licencias de análisis de vídeo y datos", 15000), ("Consumibles de fisioterapia y recuperación", 6000),
+GASTOS = [("Licencias de análisis de vídeo y datos", 25000), ("Plataforma de seguimiento a distancia", 12000), ("Seguro y registro de los drones", 1500), ("Consumibles de fisioterapia y recuperación", 6000),
           ("Contratos de mantenimiento de equipos", 20000), ("Electricidad de la cabina de crioterapia", 5000)]
 
 def total(zona=None, visto=None):
@@ -69,8 +81,15 @@ M2 = sum(m for _, m in ESPACIOS)
 COSTE_PERSONAL = sum(n * b * SS for _, n, b in PERSONAL)
 COSTE_GASTOS = sum(g for _, g in GASTOS)
 
+_dep = [p for p in PERSONAL if p[0] in ("Nutricionista deportivo", "Psicólogo deportivo", "Preparador físico de seguimiento")]
+_coste = sum(n * b * SS for _, n, b in _dep) + 12000 + total("Nutrición, preparación física y psicología") / 10
+import math
+SERVICIO = dict(personal=sum(n * b * SS for _, n, b in _dep), plataforma=12000, reposicion=total("Nutrición, preparación física y psicología") / 10, coste=_coste,
+                precios=[(m, m * 12, math.ceil(_coste / (m * 12))) for m in (300, 500, 800)])
+
 if __name__ == "__main__":
     f = lambda x: f"{x:,.0f}".replace(",", ".")
-    for z in ("Gimnasio", "Fisioterapia", "Crioterapia", "Readaptación", "Análisis"): print(z, f(total(z)))
+    for z in ("Gimnasio", "Fisioterapia", "Crioterapia", "Readaptación", "Análisis", "Cámaras y dron", "Nutrición, preparación física y psicología"): print(z, f(total(z)))
     print("gimnasio visto", f(total("Gimnasio", True)), "añadido", f(total("Gimnasio", False)), "TOTAL", f(total()), "m2", M2, "personal", f(COSTE_PERSONAL), "gastos", f(COSTE_GASTOS))
-    for z, e, m, u, p, v in EQUIPOS: print(f"| {e} | {m} | {u} | {f(p)} € | {f(u*p)} € |" if z == "Gimnasio" and v else "", end="\n" if z == "Gimnasio" and v else "")
+    # servicio anual a distancia: lo que cuesta y cuántos jugadores lo pagan
+    for k in SERVICIO: print(k, f(SERVICIO[k]) if not isinstance(SERVICIO[k], list) else SERVICIO[k])
