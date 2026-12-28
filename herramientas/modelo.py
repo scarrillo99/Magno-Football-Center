@@ -5,14 +5,16 @@ Las fuentes son extractos de buscador: hay que comprobarlas en origen antes de c
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import equipamiento as EQ, invierno as INV
+import equipamiento as EQ, invierno as INV, campo as CA
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FUENTES = {
     "campo": ("Presupuestos y proyectos de campos de césped natural", [
         ("Habitissimo: unos 240.000 € para un campo de 100 × 60 m", "https://www.habitissimo.es/presupuestos/construir-campo-futbol"),
-        ("Proyecto de reforma del campo natural de San Roque: 413.685 €", "https://oa.upm.es/88379/1/TFM_MARIA_TERESA_ALVAREZ_VILA.pdf")]),
+        ("Proyecto de reforma del campo natural de San Roque: 413.685 €", "https://oa.upm.es/88379/1/TFM_MARIA_TERESA_ALVAREZ_VILA.pdf"),
+        ("Pitchcare: campo de academia con drenaje intensivo y capa de enraizamiento, 120.000 libras sin movimiento de tierras", "https://www.pitchcare.com/blogs/news/natural-grass-pitches"),
+        ("Guía de precios: césped natural instalado de 10 a 25 €/m²; híbrido de 40 a 80 €/m²", "https://www.52spain.com/d/42468-guia-de-precios-del-cesped-para-futbol-en-espana-2024-comparativa-de-costos-entre-cesped-natural-y-cesped-artificial")]),
     "tierras": ("Precio de desmonte del generador de precios CYPE (2,1–2,4 €/m³ de coste directo)", [
         ("CYPE: desmonte", "https://www.generadordeprecios.info/obra_nueva/Acondicionamiento_del_terreno/AD_Movimiento_de_tierras_en_edifi/Desmontes/Desmonte.html")]),
     "torres": ("Sin precio europeo publicado; alquiler de torre LED a 29 €/día (tarifa de 2022)", [
@@ -83,7 +85,7 @@ IVA = 0.21
 
 # (partida, bajo, base, alto, fuente, nota)
 OBRA1 = [
-    ("Campo de fútbol 11 de césped natural con drenaje y riego", 240000, 300000, 450000, "campo", "Suelo mejorado; sobre arena, de 450.000 a 600.000 €"),
+    ("Campo de fútbol 11 de césped natural sobre perfil de arena, con drenaje y riego", CA.CAMPO[0], CA.CAMPO[1], CA.CAMPO[2], "campo", "Desglose partida a partida"),
     ("Movimiento de tierras y taludes de una plataforma", 70000, 120000, 220000, "tierras", "Pendiente de topográfico"),
     ("Cuatro torres de luz LED móviles", 50000, 80000, 120000, "torres", "Alternativa: alquiler por temporada"),
     ("Módulos de madera de alta calidad: oficinas de Magno y vestuarios (372 m²)", 409000, 558000, 744000, "madera", "1.100 / 1.500 / 2.000 €/m² instalado"),
@@ -109,7 +111,7 @@ EQUIPO1 = [
     ("Maquinaria de mantenimiento de césped", 80000, 110000, 220000, "maquinaria", "Parte de ocasión"),
 ]
 OBRA2 = [
-    ("Segundo campo de fútbol 11 de césped natural", 240000, 300000, 450000, "campo", ""),
+    ("Segundo campo de fútbol 11 de césped natural sobre perfil de arena", CA.CAMPO[0], CA.CAMPO[1], CA.CAMPO[2], "campo", ""),
     ("Movimiento de tierras y taludes", 70000, 120000, 220000, "tierras", ""),
     ("Cuatro torres de luz LED móviles", 50000, 80000, 120000, "torres", ""),
     ("Módulos de madera: segundos vestuarios y almacén de jardinería (336 m²)", 370000, 504000, 672000, "madera", "1.100 / 1.500 / 2.000 €/m²"),
@@ -350,7 +352,7 @@ def excel(c):
 if __name__ == "__main__":
     c = calcular()
     excel(c)
-    salida = dict(c, invierno=INV.DATOS, servicio=EQ.SERVICIO, equipos=EQ.EQUIPOS, espacios=EQ.ESPACIOS, personal=[(n, k, b, k * b * EQ.SS) for n, k, b in EQ.PERSONAL], obra1=OBRA1, equipo1=EQUIPO1, obra2=OBRA2, equipo2=EQUIPO2, mant1=MANT1, mant2extra=MANT2_EXTRA, recinto_l=RECINTO,
+    salida = dict(c, campo_d=CA.DATOS, invierno=INV.DATOS, servicio=EQ.SERVICIO, equipos=EQ.EQUIPOS, espacios=EQ.ESPACIOS, personal=[(n, k, b, k * b * EQ.SS) for n, k, b in EQ.PERSONAL], obra1=OBRA1, equipo1=EQUIPO1, obra2=OBRA2, equipo2=EQUIPO2, mant1=MANT1, mant2extra=MANT2_EXTRA, recinto_l=RECINTO,
                   reposicion=REPOSICION, fuentes=FUENTES, pct=PCT, precio_m2=PRECIO_M2)
     with open(os.path.join(RAIZ, "presentacion", "cifras.js"), "w", encoding="utf8") as f:
         f.write("// Generado por herramientas/modelo.py: no editar a mano.\nwindow.CIFRAS = " + json.dumps(salida, ensure_ascii=False) + ";\n")
