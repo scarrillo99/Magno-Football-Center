@@ -46,7 +46,8 @@ MODULOS = [                          # fase 1: sede Magno, junto al campo 1
     ("Sauna y baños", 56, 66, 38, 50.5),
     ("Salud y rendimiento", 68, 80, 14.6, 36.3),
 ]
-MODULOS2 = [("Vestuarios 2", 112, 124, -40, -22), ("Almacén y jardinería", 112, 124, -18, -8)]
+MODULOS2 = [("Vestuarios 2", 118, 130, -78, -60), ("Almacén y jardinería", 126, 136, -94, -84)]   # al sur del fútbol 7, fuera de la franja
+F7 = (104, 134, -54, -4)   # fútbol 7 de 50 × 30 m entre la franja de la línea y el campo 2
 GRADA1 = (130, 173, 14.5, 18.5)
 GRADA2 = (128.5, 132.5, -70, -27)
 APARCAMIENTO = (44, 76, 58, 88)
@@ -129,7 +130,6 @@ def plano(fase):
     if fase == 2:
         s += campo(CAMPO2, "Campo 2 · 105 × 68 m", True)
         s += "".join(f'<polygon points="{pl(rect(u0, u1, v0, v1))}" class="md"/>' for _, u0, u1, v0, v1 in MODULOS2)
-        s += f'<polygon points="{pl(rect(*GRADA2))}" class="gr"/>'
         s += "".join(f'<circle cx="{P(u, v)[0]:.1f}" cy="{P(u, v)[1]:.1f}" r="4" class="tw"/>' for u, v in TORRES2)
     else:
         s += etiqueta(150, -45, "Parcela sur · fase 2", 11, "lw")

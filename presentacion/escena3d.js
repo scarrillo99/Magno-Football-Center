@@ -332,7 +332,7 @@
     }
   }
   grada(fase1, D.grada1, true, false);
-  grada(fase2, D.grada2, false, true);
+  // la segunda grada no cabe junto al fútbol 7: la grada móvil del campo 1 se traslada cuando hace falta
 
   // ---- torres de luz móviles ----
   function torre(grupo, u, v) {
@@ -466,7 +466,7 @@
   rotulo(fase1, 'Campo 1', 150, 54, 9); rotulo(fase1, 'Oficinas Magno', 88, 78, 10, 30); rotulo(fase1, 'Flota y aparcamiento', 60, 73, 8, 34);
   rotulo(fase1, 'Depósito de riego', 57, 25, 9, 30); rotulo(fase1, 'Salud y rendimiento', 74, 26, 8, 30);
   // dron sobre el campo
-  (function () { const g = new T.Group(); g.add(new T.Mesh(new T.BoxGeometry(1.2, 0.3, 1.2), mat.negro)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const h = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.05, 12), mat.acero); h.position.set(q[0], 0.25, q[1]); g.add(h); }); g.position.set(150, 22, -54); fase1.add(g); rotulo(fase1, 'Dron y cámaras', 150, 54, 26, 30); })(); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Control y seguridad', 92.5, 91, 6.5, 30); rotulo(gF7, 'Fútbol 7 · opción', 119, -29, 8, 30); rotulo(gViable, 'Zona de calentamiento · opción', 130, 7.5, 6, 40); rotulo(gCompleta, 'Recuperación', 74, 44, 8); rotulo(gViable, 'Etapa posterior · piscina', 74, 44, 6, 34); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
+  (function () { const g = new T.Group(); g.add(new T.Mesh(new T.BoxGeometry(1.2, 0.3, 1.2), mat.negro)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const h = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.05, 12), mat.acero); h.position.set(q[0], 0.25, q[1]); g.add(h); }); g.position.set(150, 22, -54); fase1.add(g); rotulo(fase1, 'Dron y cámaras', 150, 54, 26, 30); })(); rotulo(fase1, 'Gimnasio', 88, 38, 9); rotulo(fase1, 'Control y seguridad', 92.5, 91, 6.5, 30); rotulo(gF7, 'Fútbol 7', 119, -29, 8); rotulo(gViable, 'Zona de calentamiento · opción', 130, 7.5, 6, 40); rotulo(gCompleta, 'Recuperación', 74, 44, 8); rotulo(gViable, 'Etapa posterior · piscina', 74, 44, 6, 34); rotulo(fase1, 'Sauna y baños', 61, 44, 7); rotulo(fase1, 'Grada móvil', 151, 16, 7); rotulo(escena, 'Línea de alta tensión', 55, -20, 32, 34);
   rotulo(fase2, 'Campo 2', 172, -45, 9); rotulo(soloFase1, 'Fase 2 · parcela sur', 165, -50, 12, 34); rotulo(escena, 'Marbella Football Center', 262, 20, 16, 42);
 
   // ---- cámara: órbita con el dedo o el ratón, y recorrido guiado ----
@@ -484,7 +484,7 @@
     { n: 'Spa nórdico', p: [51, 7, -33], t: [61.5, 1, -45], d: 'Saunas de madera, baños fríos, tina caliente y fuego al aire libre, entre pinos, como en Suecia y Noruega.' },
     { n: 'Campo 1', p: [103, 6, -4], t: [160, 0, -58], d: 'Césped natural sobre arena, 105 × 68 m, divisible en dos de fútbol 7. Cuatro torres de luz móviles.' },
     { n: 'A pie de campo', p: [96.5, 1.8, -54], t: [150, 1.2, -54], d: 'La vista del jugador al salir del vestuario.' },
-    { n: 'Fútbol 7', p: [76, 30, 86], t: [122, 0, 22], d: 'Opción: un fútbol 7 de 50 × 30 m en la parcela sur para calentar mientras se juega en el fútbol 11. En una sola parcela no cabe; ahí va una zona de calentamiento junto al campo.', version: 'completa' },
+    { n: 'Fútbol 7', p: [76, 30, 86], t: [122, 0, 22], d: 'Fútbol 7 de césped natural de 50 × 30 m en la parcela sur: el club calienta aquí y entrena o juega en el fútbol 11. Convive con el segundo campo de la fase 2.', version: 'completa' },
     { n: 'Grada', p: [150, 5, -52], t: [151, 2, -15], d: 'Grada móvil de 250 plazas en la banda sur.' },
     { n: 'Riego', p: [36, 9, -2], t: [57, 2, -25], d: 'Agua regenerada: toma en el camino oeste, depósito desmontable y bombeo.' },
     { n: 'Línea eléctrica', p: [-14, 46, 96], t: [70, 8, 30], d: 'Bajo la línea no hay campos ni módulos. La anchura de la franja la fija la compañía.' },
@@ -508,7 +508,7 @@
     document.querySelectorAll('[data-version]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.version === v)));
   }
   function ponerFase(f) {
-    faseActual = f; fase2.visible = f === 2; soloFase1.visible = f === 1; gViable1.visible = viable && f === 1; gViable2.visible = viable && f === 2; gF7.visible = !viable && f === 1;
+    faseActual = f; fase2.visible = f === 2; soloFase1.visible = f === 1; gViable1.visible = viable && f === 1; gViable2.visible = viable && f === 2; gF7.visible = !viable;
     document.querySelectorAll('[data-fase]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.fase === f)));
   }
   const barra = document.getElementById('paradas');
