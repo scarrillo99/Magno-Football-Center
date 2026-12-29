@@ -29,7 +29,7 @@ AJ_2026, ROGON_2025 = 56000, 44390.06           # mayores clientes: evento de An
 M_ENTRENADOR = (S_ENTRENADOR - S_COSTE) / S_ENTRENADOR   # el entrenador cobra 80 de cada 110 €
 JUG_U = 70                                      # "más de 70 clientes cada verano": dato de Samuel
 # ---- clubes ----
-CLUBES = {1: {0: 1, 1: 1}, 2: {0: 1, 1: 1, 2: 1, 9: 1}, 3: {0: 2, 1: 2, 2: 1, 9: 1, 6: 1}, 4: {0: 3, 1: 2, 2: 2, 9: 1, 10: 1, 6: 1}, 5: {0: 3, 1: 3, 2: 3, 8: 1, 9: 1, 10: 1, 6: 2}}
+CLUBES = {1: {0: 2, 1: 2, 2: 1}, 2: {0: 2, 1: 2, 2: 2, 9: 1}, 3: {0: 3, 1: 2, 2: 2, 9: 1, 10: 1, 6: 1}, 4: {0: 3, 1: 3, 2: 2, 8: 1, 9: 1, 10: 1, 6: 1}, 5: {0: 3, 1: 3, 2: 3, 8: 1, 9: 1, 10: 1, 6: 2}}   # año 1: unos 5 clubes, dato de Samuel; el resto, rampa supuesta
 # coste directo por servicio que Samuel paga hoy a profesionales externos
 C_EXT = 80                                      # fisioterapia, nutrición, análisis y entrenador: dato de Samuel; psicología: supuesto, no consta
 HOTEL_COSTE = 150                               # € por persona y noche que cobra el hotel a Magno: supuesto, no consta
@@ -129,8 +129,8 @@ def ano(a, solo=False, clubes_extra=0, ses_u=SES_U, f11=F11, extra_jug=0, c_ext=
                 F={b: blo(b, "fact") for b in B3}, Mg={b: blo(b, "margen") for b in B3})
 
 # ---- tres escenarios del negocio ----
-CLUBES_P = {1: {0: 1}, 2: {0: 1, 1: 1}, 3: {0: 1, 1: 1, 2: 1, 6: 1}, 4: {0: 2, 1: 1, 2: 1, 6: 1}, 5: {0: 2, 1: 2, 2: 1, 9: 1, 6: 1}}
-CLUBES_A = {1: {0: 1, 1: 1, 2: 1}, 2: {0: 2, 1: 2, 2: 1, 9: 1}, 3: {0: 3, 1: 3, 2: 2, 9: 1, 6: 1}, 4: {0: 4, 1: 3, 2: 3, 9: 1, 10: 1, 6: 1}, 5: {0: 4, 1: 5, 2: 4, 8: 1, 9: 1, 10: 1, 6: 2}}
+CLUBES_P = {1: {0: 1, 1: 1, 2: 1}, 2: {0: 2, 1: 1, 2: 1}, 3: {0: 2, 1: 1, 2: 1, 6: 1}, 4: {0: 2, 1: 2, 2: 1, 6: 1}, 5: {0: 2, 1: 2, 2: 1, 9: 1, 6: 1}}
+CLUBES_A = {1: {0: 2, 1: 2, 2: 1, 9: 1}, 2: {0: 3, 1: 3, 2: 2, 9: 1}, 3: {0: 4, 1: 3, 2: 3, 9: 1, 6: 1}, 4: {0: 4, 1: 4, 2: 3, 8: 1, 9: 1, 10: 1, 6: 1}, 5: {0: 4, 1: 5, 2: 4, 8: 1, 9: 1, 10: 1, 6: 2}}
 ESCENARIOS = {"Prudente": dict(clubes=CLUBES_P, ses_u=88, serv_k=0.5), "Base": dict(),
               "Alto": dict(clubes=CLUBES_A, ses_u=152, alquiler=58000)}
 def escenarios(fijo_b):
@@ -341,7 +341,7 @@ def tablas(c):
         ["Coste directo de fisioterapia, nutrición, análisis y entrenador", "Dato de Samuel", "Unos 80 € por servicio a profesionales externos. Psicología: 80 € supuesto, no consta"],
         ["Fisioterapeuta de plantilla", "Cambio", "Sale de los gastos fijos, 45.760 € al año, porque cada tratamiento ya se cuenta a 80 €. Se contrata cuando el volumen lo paga"],
         ["Hotel de los clubes", "Supuesto", "150 € por persona y noche de coste, vendido a 180 € con el 20 % Magno. No consta ninguna tarifa de hotel"],
-        ["Volumen de clubes", "Estimación sobre dato público", "Marbella Football Center alojó más de 130 equipos en el invierno de 2026; el plan va de 2 a 9 stages de invierno en un campo"],
+        ["Volumen de clubes", "Estimación sobre dato público", "Marbella Football Center alojó más de 130 equipos en el invierno de 2026; el plan va de 5 a 9 stages de invierno en un campo; los 5 del año 1 los estima Samuel"],
         ["Partidos amistosos", "Dato público y supuesto", "1,15 partidos en casa por equipo, de las cifras de Marbella Football Center; 2 horas de fútbol 11 por partido, supuesto. Árbitros y ambulancia se repercuten a coste y no se cuentan"],
         ["Paquetes de club", "Supuesto", "Horas, días de gimnasio y número de servicios de cada paquete tipo; precios decididos"],
         ["Paquetes a distancia", "Precio sin fijar", "Supuesto de 500 € al mes por abonado con cuatro sesiones al mes a 80 € de coste, y 10 abonados más cada año; hoy, ninguno"],
