@@ -35,15 +35,19 @@ C_EXT = 80                                      # fisioterapia, nutrición, aná
 HOTEL_COSTE = 150                               # € por persona y noche que cobra el hotel a Magno: supuesto, no consta
 HOTEL = HOTEL_COSTE * (1 + MAGNO)               # se vende con el mismo 20 % Magno que el resto
 ENTRENADOR_CLUB = S_ENTRENADOR * (1 + MAGNO)    # parte de entrenador de la sesión, 110 € más el 20 %
+# ---- referencia pública de Marbella Football Center y Football Impact (resultados de búsqueda; las páginas no se han podido abrir) ----
+MFC = dict(equipos_inv=130, partidos_inv=150, stages_ver=16, partidos_ver=30, f11_marbella=4, f7_marbella=4, f11_total=(8, 10), ventas=(6e6, 30e6), empleados=24, estancia=(7, 10))
+PARTIDOS_STAGE = MFC["partidos_inv"] / MFC["equipos_inv"]     # partidos en casa por equipo alojado: 1,15
+H_PARTIDO = 2                                                  # horas de fútbol 11 por partido, con calentamiento: supuesto
 # paquetes tipo: días, noches, personas, jugadores, horas F11, horas F7, días de gimnasio, sesiones de entrenador, fisio, videoanálisis, nutrición, psicología, otros costes
-TIPOS = {"A": dict(nombre="Stage de invierno", dias=7, noches=6, pers=35, jug=25, f11=10, f7=3, gim=3, ent=4, fis=10, vid=4, nut=2, psi=1, otros=1500, meses=(0, 1, 2)),
-         "B": dict(nombre="Parón de selecciones", dias=4, noches=3, pers=30, jug=22, f11=6, f7=2, gim=2, ent=2, fis=6, vid=2, nut=1, psi=0, otros=900, meses=(8, 9, 10)),
-         "C": dict(nombre="Pretemporada de verano", dias=10, noches=9, pers=40, jug=28, f11=16, f7=5, gim=5, ent=6, fis=16, vid=6, nut=3, psi=2, otros=2200, meses=(6,))}
+TIPOS = {"A": dict(nombre="Stage de invierno", dias=7, noches=6, pers=35, jug=25, f11=10, f7=3, gim=3, ent=4, fis=10, vid=4, nut=2, psi=1, otros=1500, par=PARTIDOS_STAGE, meses=(0, 1, 2)),
+         "B": dict(nombre="Parón de selecciones", dias=4, noches=3, pers=30, jug=22, f11=6, f7=2, gim=2, ent=2, fis=6, vid=2, nut=1, psi=0, otros=900, par=0.5, meses=(8, 9, 10)),
+         "C": dict(nombre="Pretemporada de verano", dias=10, noches=9, pers=40, jug=28, f11=16, f7=5, gim=5, ent=6, fis=16, vid=6, nut=3, psi=2, otros=2200, par=PARTIDOS_STAGE, meses=(6,))}
 TIPO_MES = {m: k for k, t in TIPOS.items() for m in t["meses"]}
 def paquete(t, f11=F11, c_ext=C_EXT, hotel_margen=True):
     """Líneas de un paquete: (concepto, cantidad, precio unitario, coste directo unitario)."""
     hv = HOTEL if hotel_margen else HOTEL_COSTE
-    return [("Fútbol 11", t["f11"], f11, 0), ("Fútbol 7", t["f7"], F7_PELADO, 0), ("Gimnasio con spa incluido", t["jug"] * t["gim"], GIM, GIM * 0.1),
+    return [("Fútbol 11: entrenamientos", t["f11"], f11, 0), ("Fútbol 11: partidos amistosos en casa", t["par"] * H_PARTIDO, f11, 0), ("Fútbol 7", t["f7"], F7_PELADO, 0), ("Gimnasio con spa incluido", t["jug"] * t["gim"], GIM, GIM * 0.1),
             ("Hotel incluido", t["pers"] * t["noches"], hv, HOTEL_COSTE), ("Entrenador Magno para trabajo específico", t["ent"], ENTRENADOR_CLUB, S_COSTE),
             ("Fisioterapia", t["fis"], 120, c_ext), ("Videoanálisis", t["vid"], 190, c_ext), ("Nutrición", t["nut"], 120, c_ext), ("Psicología", t["psi"], 120, c_ext),
             ("Limpieza, lavandería y refuerzo", 1, 0, t["otros"])]
@@ -98,7 +102,7 @@ def ano(a, solo=False, clubes_extra=0, ses_u=SES_U, f11=F11, extra_jug=0, c_ext=
          ("Gimnasio con spa incluido, accesos a 72 €", "equipo", reparte(ACCESOS_U * GIM * n), reparte(ACCESOS_U * GIM * n * 0.9)),
          ("Villas y hoteles: comisiones", "equipo", reparte(R26["Villa/hotel"] * n), reparte(R26["Villa/hotel"] * n)),
          ("Chef", "equipo", reparte(R26["Chef"] * n), reparte(R26["Chef"] * n)),
-         ("Clubes: paquetes con hotel incluido", "otras", [k * pq_fact(tm(i), **pk) for i, k in enumerate(cl)], [k * pq_margen(tm(i), **pk) for i, k in enumerate(cl)]),
+         ("Clubes: paquetes con hotel incluido", "clubes", [k * pq_fact(tm(i), **pk) for i, k in enumerate(cl)], [k * pq_margen(tm(i), **pk) for i, k in enumerate(cl)]),
          ("Alquiler pelado de fútbol 11 y fútbol 7", "otras", z, z)]
     if not solo:
         L += [(f"{nom}, {pr} €", "otras", reparte(JUG_U * u * q * pr), reparte(JUG_U * u * q * (pr - c_ext - cd))) for nom, pr, q, cd, _, _ in SERVICIOS]
@@ -112,14 +116,14 @@ def ano(a, solo=False, clubes_extra=0, ses_u=SES_U, f11=F11, extra_jug=0, c_ext=
     h7o = [cl[i] * tm(i)['f7'] + (0 if solo else reparte(can["horas_campo"], INVIERNO)[i]) for i in range(12)]
     s7 = [min(ses[i], CUPO["F7"], max(0, (CAP_MES - h7o[i]) / DESG["F7"])) for i in range(12)]; s11 = [ses[i] - s7[i] for i in range(12)]
     h7 = [h7o[i] + s7[i] * DESG["F7"] for i in range(12)]
-    h11 = [s11[i] * DESG["F11"] + cl[i] * tm(i)['f11'] + (0 if solo else reparte(tor["horas_campo"], (10, 11))[i]) for i in range(12)]
+    h11 = [s11[i] * DESG["F11"] + cl[i] * (tm(i)['f11'] + tm(i)['par'] * H_PARTIDO) + (0 if solo else reparte(tor["horas_campo"], (10, 11))[i]) for i in range(12)]
     vol = {r: [0.0] * 12 for r in ROLES}
     for i in range(12):
         vol["ent"][i] = ses[i] + cl[i] * tm(i)["ent"]
         for r in ("fis", "nut", "psi", "vid"):
             ind = 0 if solo else sum(reparte(JUG_U * u * q)[i] for _, _, q, _, _, rr in SERVICIOS if rr == r)
             vol[r][i] = ind + cl[i] * tm(i)[r] + (0 if solo else abm[i] * PAQ_SES.get(r, 0))
-    blo = lambda b, k: sum(sum(l[k]) for l in lin if l["bloque"] == b); B3 = ("base", "equipo", "otras")
+    blo = lambda b, k: sum(sum(l[k]) for l in lin if l["bloque"] == b); B3 = ("base", "clubes", "equipo", "otras")
     return dict(vol=vol, lineas=lin, u=u, ses=ses, sn=sn, clubes=cl, s7=s7, s11=s11, h7=h7, h11=h11, abonados=0 if solo else ABONADOS[a],
                 fact=[sum(l["fact"][i] for l in lin) for i in range(12)], margen=[sum(l["margen"][i] for l in lin) for i in range(12)],
                 F={b: blo(b, "fact") for b in B3}, Mg={b: blo(b, "margen") for b in B3})
@@ -140,8 +144,9 @@ def calcular():
     A = ano(1, solo=True); B = [ano(a) for a in ANOS]
     res = lambda mg, fj, var=VARIABLE: mg * (1 - var) - fj
     def niveles(y, fj):
-        m1 = y["Mg"]["base"]; m2 = m1 + y["Mg"]["equipo"]; m3 = m2 + y["Mg"]["otras"]
-        return dict(f1=y["F"]["base"], f2=y["F"]["base"] + y["F"]["equipo"], f3=sum(y["F"].values()), m1=m1, m2=m2, m3=m3, r1=m1 - fijo_a, r2=res(m2, fj), r3=res(m3, fj), fijo=fj, var=m3 * VARIABLE)
+        m1 = y["Mg"]["base"]; mc = m1 + y["Mg"]["clubes"]; m2 = mc + y["Mg"]["equipo"]; m3 = m2 + y["Mg"]["otras"]
+        return dict(f1=y["F"]["base"], fc=y["F"]["base"] + y["F"]["clubes"], f2=y["F"]["base"] + y["F"]["clubes"] + y["F"]["equipo"], f3=sum(y["F"].values()), m1=m1, mc=mc, m2=m2, m3=m3,
+                    r1=m1 - fijo_a, rc=mc - fijo_a, r2=res(m2, fj), r3=res(m3, fj), fijo=fj, var=m3 * VARIABLE)
     NB = [niveles(y, f) for y, f in zip(B, fijo_b)]
     ra = dict(F=sum(A["fact"]), Mg=sum(A["margen"]), fijo=fijo_a, res=sum(A["margen"]) - fijo_a)
     caja = []; ac = 0
@@ -158,7 +163,7 @@ def calcular():
                 ("El hotel cuesta lo que se cobra: paquete sin margen de hotel", d(hotel_margen=False)),
                 ("Los profesionales externos cobran 60 € por servicio en vez de 80 €", d(c_ext=60)), ("Cobran 100 € por servicio", d(c_ext=100)),
                 ("Contratar en plantilla solo donde compensa", sum(max(0, x["ahorro"]) for x in plantilla(B[a - 1])) * (1 - VARIABLE)),
-                ("100 horas más de alquiler pelado de fútbol 11 a 1.440 €", 100 * F11 * (1 - VARIABLE)), ("100 horas más de alquiler pelado de fútbol 7 a 350 €", 100 * F7_PELADO * (1 - VARIABLE)),
+                ("Una agencia externa que alquile campo como Magno alquiló en 2026: unos 58.000 €, según Samuel", 58000 * (1 - VARIABLE)), ("100 horas más de alquiler pelado de fútbol 11 a 1.440 €", 100 * F11 * (1 - VARIABLE)), ("100 horas más de alquiler pelado de fútbol 7 a 350 €", 100 * F7_PELADO * (1 - VARIABLE)),
                 ("Las tres personas sin fijo, con un 30 % de su margen", (min(a, 3)) * FIJO_PERSONA - (0.30 - VARIABLE) * B[a - 1]["Mg"]["equipo"]),
                 ("Las tres personas con 36.000 € brutos de fijo", -(min(a, 3)) * 12000 * ES.SS),
                 ("Una compraventa de propiedad", VENTA * (1 - VARIABLE)), ("Otro evento como el de Anthony Joshua de 2026", EVENTO * EVENTO_MARGEN * (1 - VARIABLE))]
@@ -197,18 +202,22 @@ def tablas(c):
     ra = c["ra"]
     T["fa_escenarios"] = (cab, [
         ["**1. Base mínima real: Samuel solo, lo facturado en 2026**", "", "", "", "", ""], ["Facturación", *[e(ra["F"])] * 5], ["Margen que quedaría en el centro propio", *[e(ra["Mg"])] * 5],
-        ["**2. Estimación: tres personas más en exclusiva, con rampa**", "", "", "", "", ""],
-        ["Facturación que añaden", *[e(x["f2"] - x["f1"]) for x in NB]], ["Margen que añaden", *[e(x["m2"] - x["m1"]) for x in NB]],
-        ["**3. Otras estimaciones: clubes y líneas nuevas**", "", "", "", "", ""],
+        ["**2. Núcleo: stages de clubes, el negocio de Marbella Football Center**", "", "", "", "", ""],
+        ["Stages al año", *[n(sum(y["clubes"])) for y in B]],
+        ["Facturación que añaden", *[e(x["fc"] - x["f1"]) for x in NB]], ["Margen que añaden, tras hotel y costes directos", *[e(x["mc"] - x["m1"]) for x in NB]],
+        ["**3. Extra: tres personas más en exclusiva, con rampa**", "", "", "", "", ""],
+        ["Facturación que añaden", *[e(x["f2"] - x["fc"]) for x in NB]], ["Margen que añaden", *[e(x["m2"] - x["mc"]) for x in NB]],
+        ["**4. Extra: servicios, paquetes, cantera, torneos y alquiler de campos**", "", "", "", "", ""],
         ["Facturación que añaden", *[e(x["f3"] - x["f2"]) for x in NB]], ["Margen que añaden", *[e(x["m3"] - x["m2"]) for x in NB]],
         ["**Facturación total**", *["**" + e(x["f3"]) + "**" for x in NB]], ["**Margen total**", *["**" + e(x["m3"]) + "**" for x in NB]],
         ["Gastos fijos del centro con Samuel solo", *[e(-ra["fijo"])] * 5], ["**Resultado 1: solo la base real**", *["**" + e(ra["res"]) + "**"] * 5],
         ["Gastos fijos con el fijo de las personas nuevas", *[e(-x["fijo"]) for x in NB]],
-        ["**Resultado 2: base real más tres personas**", *["**" + e(x["r2"]) + "**" for x in NB]], ["**Resultado 3: con todas las estimaciones**", *["**" + e(x["r3"]) + "**" for x in NB]],
+        ["**Resultado 2: base real más clubes, con Samuel solo**", *["**" + e(x["rc"]) + "**" for x in NB]],
+        ["**Resultado 3: más las tres personas**", *["**" + e(x["r2"]) + "**" for x in NB]], ["**Resultado 4: con todos los extras**", *["**" + e(x["r3"]) + "**" for x in NB]],
         ["Parte de los gastos fijos que cubre el margen, con todo", *[pc(x["m3"] * (1 - VARIABLE) / x["fijo"]) for x in NB]]])
     def por_linea(k):
-        f = []; nom = {"base": "1. Base mínima real", "equipo": "2. Estimación: tres personas más", "otras": "3. Otras estimaciones"}
-        for b in ("base", "equipo", "otras"):
+        f = []; nom = {"base": "1. Base mínima real", "clubes": "2. Núcleo: stages de clubes", "equipo": "3. Extra: tres personas más", "otras": "4. Extra: servicios, alquiler y otras líneas"}
+        for b in ("base", "clubes", "equipo", "otras"):
             idx = [i for i, l in enumerate(B[0]["lineas"]) if l["bloque"] == b]
             f += [[B[0]["lineas"][i]["nombre"]] + [e(sum(y["lineas"][i][k])) for y in B] for i in idx]
             f.append([f"**{nom[b]}**"] + ["**" + e(sum(sum(y["lineas"][i][k]) for i in idx)) + "**" for y in B])
@@ -245,22 +254,22 @@ def tablas(c):
     T["fa_sens"] = (["Si cambia una cosa, el resultado del año cambia en", "Año 1", "Año 3", "Año 5"], [[s[0], *[("+" if c["sens"][a][i][1] > 0 else "") + e(c["sens"][a][i][1]) for a in (1, 3, 5)]] for i, s in enumerate(c["sens"][1])])
     K = list(TIPOS); P = {k: paquete(TIPOS[k]) for k in K}; q_ = lambda x: n(x) if x else "–"
     cab = [f"{TIPOS[k]['nombre']}: {TIPOS[k]['dias']} días, {TIPOS[k]['noches']} noches, {TIPOS[k]['pers']} personas" for k in K]
-    unidad = ["hora", "hora", "jugador y día; los técnicos no pagan", "persona y noche", "sesión", "tratamiento", "sesión", "sesión", "sesión", "estancia"]
-    origen = ["Decidido; sin coste directo: el campo está en gastos fijos", "Folleto de Marbella Football Center; duda si lleva el 20 %", "Decidido; 10 % de consumibles, supuesto", "Supuesto: 150 € de coste más el 20 % Magno. No consta",
+    unidad = ["hora", "hora", "hora", "jugador y día; los técnicos no pagan", "persona y noche", "sesión", "tratamiento", "sesión", "sesión", "sesión", "estancia"]
+    origen = ["Decidido; sin coste directo: el campo está en gastos fijos", "1,15 partidos en casa por equipo, como Marbella Football Center en el invierno de 2026; 2 horas por partido, supuesto", "Folleto de Marbella Football Center; duda si lleva el 20 %", "Decidido; 10 % de consumibles, supuesto", "Supuesto: 150 € de coste más el 20 % Magno. No consta",
               "110 € más el 20 %; el entrenador cobra 80 €", "Decidido; 80 € externo", "Decidido; 80 € externo", "Decidido; 80 € externo", "Decidido; coste de 80 € supuesto", "Supuesto"]
     T["cl_paq_comp"] = (["Qué lleva el paquete", "Precio sin IVA", "Coste directo", "Por", *[TIPOS[k]["nombre"] for k in K], "De dónde sale"],
-                        [[P["A"][i][0], e(P["A"][i][2]) if P["A"][i][2] else "–", e(P["A"][i][3]) if i < 9 else "1.500 / 900 / 2.200 €", unidad[i], *[q_(P[k][i][1]) if i < 9 else "1" for k in K], origen[i]] for i in range(10)])
+                        [[P["A"][i][0], e(P["A"][i][2]) if P["A"][i][2] else "–", e(P["A"][i][3]) if i < 10 else "1.500 / 900 / 2.200 €", unidad[i], *[(q_(P[k][i][1]) if i != 1 else f"{P[k][i][1]:.1f}".replace(".", ",")) if i < 10 else "1" for k in K], origen[i]] for i in range(11)])
     fila = lambda i: [P["A"][i][0], *[x for k in K for x in (e(P[k][i][1] * P[k][i][2]), e(P[k][i][1] * (P[k][i][2] - P[k][i][3])))]]
     tot = {k: (pq_fact(TIPOS[k]), pq_coste(TIPOS[k]), pq_margen(TIPOS[k])) for k in K}
-    T["cl_paq_res"] = (["Sin IVA", *[x for k in K for x in (TIPOS[k]["nombre"] + ": facturación", "Margen")]], [fila(i) for i in range(10)] + [
+    T["cl_paq_res"] = (["Sin IVA", *[x for k in K for x in (TIPOS[k]["nombre"] + ": facturación", "Margen")]], [fila(i) for i in range(11)] + [
         ["**Paquete completo**", *[x for k in K for x in ("**" + e(tot[k][0]) + "**", "**" + e(tot[k][2]) + "**")]],
         ["Costes directos del paquete", *[x for k in K for x in (e(-tot[k][1]), "")]],
         ["De ellos, hotel", *[x for k in K for x in (e(-TIPOS[k]["pers"] * TIPOS[k]["noches"] * HOTEL_COSTE), "")]],
         ["Margen sobre lo facturado", *[x for k in K for x in ("", n(100 * tot[k][2] / tot[k][0]) + " %")]],
         ["Precio con IVA", *[x for k in K for x in (e(tot[k][0] * 1.21), "")]],
         ["Por persona y día, sin IVA", *[x for k in K for x in (e(tot[k][0] / TIPOS[k]["pers"] / TIPOS[k]["dias"]), "")]],
-        ["Gestión Magno: el 20 % ya incluido en campo, gimnasio, hotel y entrenador", *[x for k in K for x in (e(sum(q * pr for nm, q, pr, _ in P[k] if nm in ("Fútbol 11", "Gimnasio con spa incluido", "Hotel incluido", "Entrenador Magno para trabajo específico")) / 6), "")]],
-        ["Horas de campo propio que consume", *[x for k in K for x in (f"{TIPOS[k]['f11']} h de fútbol 11 y {TIPOS[k]['f7']} h de fútbol 7", "")]]])
+        ["Gestión Magno: el 20 % ya incluido en campo, gimnasio, hotel y entrenador", *[x for k in K for x in (e(sum(q * pr for nm, q, pr, _ in P[k] if nm in ("Fútbol 11: entrenamientos", "Fútbol 11: partidos amistosos en casa", "Gimnasio con spa incluido", "Hotel incluido", "Entrenador Magno para trabajo específico")) / 6), "")]],
+        ["Horas de campo propio que consume", *[x for k in K for x in (f"{TIPOS[k]['f11'] + TIPOS[k]['par'] * H_PARTIDO:.1f}".replace(".", ",") + f" h de fútbol 11 y {TIPOS[k]['f7']} h de fútbol 7", "")]]])
     pl = {a: plantilla(c["B"][a - 1]) for a in (1, 3, 5)}
     sg = lambda x: ("Ahorra " if x > 0 else "Cuesta ") + e(abs(x)) + ("" if x > 0 else " más")
     T["pl_equilibrio"] = (["Profesional", "Externo, por servicio", "En plantilla, al año", "Equilibrio: servicios al mes", "Servicios al mes en el plan: año 1", "Año 3", "Año 5", "Mes punta del año 5", "Contratar en el año 1", "Año 3", "Año 5"],
@@ -269,6 +278,18 @@ def tablas(c):
     T["pr_servicios"] = (["Servicio", "Precio sin IVA", "Con IVA", "Coste directo", "Margen por sesión", "Usos por jugador y año, supuesto"],
                          [[nom, e(pr) if pr != 185 else "180 a 190 €", e2b(pr * 1.21) if pr != 185 else "217,80 a 229,90 €", quien, e(pr - C_EXT - cd), str(q).replace(".", ",")] for nom, pr, q, cd, quien, _ in SERVICIOS])
     T["pr_paquetes"] = (["Paquete, precio sin fijar", "A precio suelto", "Rango propuesto", "Al mes"], [[a, b, f"{n(r[0])} a {n(r[1])} €" + (" los tres meses" if r[0] > 700 else " al mes"), d_] for a, b, r, d_ in PAQUETES])
+    inv = [sum(y["clubes"][i] for i in (0, 1, 2)) for y in B]; dens = [MFC["equipos_inv"] / x for x in MFC["f11_total"]]; ta = tot["A"][0]
+    T["mfc_ref"] = (["Dato público de Marbella Football Center y Football Impact", "Cifra", "Qué se toma para el plan"], [
+        ["Equipos alojados en sus centros en el invierno de 2026, tres meses", "Más de 130", "Es el mercado real que ya viene a Marbella en enero, febrero y marzo"],
+        ["Partidos amistosos organizados en esos tres meses", "Casi 150", "1,15 partidos en casa por equipo: se añaden al paquete a precio de fútbol 11"],
+        ["Pretemporada de verano, de mediados de julio a mediados de agosto", "16 stages y más de 30 partidos", "El verano es ocho veces menor que el invierno: el plan pone 1 o 2 pretemporadas"],
+        ["Duración de un stage", "7 a 10 días; unos dos partidos por club", "Paquete de invierno de 7 días y de verano de 10"],
+        ["Campos del centro de Marbella", "4 de fútbol 11 y 4 de fútbol 7 de césped natural", "Magno Football Center tendría 1 y 1 en la fase 1"],
+        ["Campos de fútbol 11 en todos sus centros", "No consta: se estiman 8 a 10", f"{dens[1]:.0f} a {dens[0]:.0f} equipos por campo en el invierno"],
+        ["Stages de invierno del plan en un campo", " / ".join(n(x) for x in inv) + " en los años 1 a 5", f"El año 5 es el {100 * inv[4] / dens[1]:.0f} % de la densidad más baja estimada para Marbella Football Center"],
+        ["Cuota del mercado de invierno que supone el plan", f"{100 * inv[0] / MFC['equipos_inv']:.1f} % en el año 1 y {100 * inv[4] / MFC['equipos_inv']:.0f} % en el año 5".replace(".", ","), "De los 130 equipos que ya vienen; no cuenta los que vayan a otros centros"],
+        ["Ventas de Football Impact, S. L., que opera Marbella Football Center", "Entre 6 y 30 millones de euros, según bases de datos de empresas; 24 empleados en 2024", "La cifra exacta está en las cuentas del Registro Mercantil de Málaga: no consta aquí"],
+        ["Comprobación: ventas por stage", "30.000 a 200.000 €, con 150 a 200 stages al año supuestos", f"El stage de invierno del plan factura {e(ta)} con hotel: dentro del rango"]])
     T["cl_capacidad"] = (["Clubes a la vez en el centro", "Recomendado, con campo en exclusiva", "Máximo, por turnos de mañana y tarde", "Estancias al año en las 20 semanas de ventana"],
                          [["Fase 1: un fútbol 11 y el fútbol 7", "1 club", "2 clubes", "20 a 40"], ["Fase 2: dos fútbol 11 y el fútbol 7", "2 clubes", "4 clubes", "40 a 80"]])
     T["fa_supuestos"] = (["Línea", "Qué es", "De dónde sale"], [
@@ -284,6 +305,8 @@ def tablas(c):
         ["Coste directo de fisioterapia, nutrición, análisis y entrenador", "Dato de Samuel", "Unos 80 € por servicio a profesionales externos. Psicología: 80 € supuesto, no consta"],
         ["Fisioterapeuta de plantilla", "Cambio", "Sale de los gastos fijos, 45.760 € al año, porque cada tratamiento ya se cuenta a 80 €. Se contrata cuando el volumen lo paga"],
         ["Hotel de los clubes", "Supuesto", "150 € por persona y noche de coste, vendido a 180 € con el 20 % Magno. No consta ninguna tarifa de hotel"],
+        ["Volumen de clubes", "Estimación sobre dato público", "Marbella Football Center alojó más de 130 equipos en el invierno de 2026; el plan va de 2 a 9 stages de invierno en un campo"],
+        ["Partidos amistosos", "Dato público y supuesto", "1,15 partidos en casa por equipo, de las cifras de Marbella Football Center; 2 horas de fútbol 11 por partido, supuesto. Árbitros y ambulancia se repercuten a coste y no se cuentan"],
         ["Paquetes de club", "Supuesto", "Horas, días de gimnasio y número de servicios de cada paquete tipo; precios decididos"],
         ["Paquetes a distancia", "Precio sin fijar", "Supuesto de 500 € al mes por abonado con cuatro sesiones al mes a 80 € de coste, y 10 abonados más cada año; hoy, ninguno"],
         ["Cantera y torneos de invierno", "Supuesto", "Modelo de invierno: escenario prudente los años 1 y 2, base después"],
