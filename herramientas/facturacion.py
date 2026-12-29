@@ -84,13 +84,13 @@ CUPO = {c: min(REALISTA[c] * TURNOS_R * DIAS_R, CAP_MES / DESG[c]) for c in ("F1
 def unidades(a): return 1 + sum(RAMPA[min(a - e, 2)] for e in ENTRADA if a >= e)
 def reparte(total, meses=None): return [total * e for e in ESTAC] if meses is None else [total / len(meses) if i in meses else 0 for i in range(12)]
 
-def ano(a, solo=False, clubes_extra=0, ses_u=SES_U, f11=F11, extra_jug=0, c_ext=C_EXT, paq=PAQ_MES, ab_extra=0, hotel_margen=True):
+def ano(a, solo=False, clubes_extra=0, ses_u=SES_U, f11=F11, extra_jug=0, c_ext=C_EXT, paq=PAQ_MES, ab_extra=0, hotel_margen=True, clubes=None, serv_k=1, alquiler=0):
     u = 1 if solo else unidades(a); n = u - 1; e = ESC_INV[a]; can, tor = INV.RES_C[e], INV.RES_T[e]; INVIERNO = (0, 1, 2, 9, 10, 11)
     e26 = [x / sum(REAL[2026]) for x in REAL[2026]]; r26 = lambda t: [t * x for x in e26]           # la base real se reparte como se facturó en 2026
-    sn = reparte(ses_u * n); cl = [0] * 12 if solo else [CLUBES[a].get(i, 0) for i in range(12)]
+    sn = reparte(ses_u * n); cl = [0] * 12 if solo else [(clubes or CLUBES)[a].get(i, 0) for i in range(12)]
     if clubes_extra: cl[1 if clubes_extra > 0 else 0] += clubes_extra
     tm = lambda i: TIPOS[TIPO_MES.get(i, 'A')]; pk = dict(f11=f11, c_ext=c_ext, hotel_margen=hotel_margen); abm = [ABONADOS[a - 1] + (ABONADOS[a] - ABONADOS[a - 1]) * (i + 1) / 12 + ab_extra for i in range(12)]
-    z = [0] * 12
+    abm = [x * serv_k for x in abm]; z = [0] * 12; alq = [alquiler / 12] * 12
     # (línea, bloque, facturación mensual, margen mensual)
     L = [("Campo, facturado en 2026", "base", r26(R26["Campo"]), r26(R26["Campo"])),
          ("Entrenador, facturado en 2026", "base", r26(R26["Entrenador"]), r26(R26["Entrenador"] * M_ENTRENADOR)),
@@ -103,9 +103,9 @@ def ano(a, solo=False, clubes_extra=0, ses_u=SES_U, f11=F11, extra_jug=0, c_ext=
          ("Villas y hoteles: comisiones", "equipo", reparte(R26["Villa/hotel"] * n), reparte(R26["Villa/hotel"] * n)),
          ("Chef", "equipo", reparte(R26["Chef"] * n), reparte(R26["Chef"] * n)),
          ("Clubes: paquetes con hotel incluido", "clubes", [k * pq_fact(tm(i), **pk) for i, k in enumerate(cl)], [k * pq_margen(tm(i), **pk) for i, k in enumerate(cl)]),
-         ("Alquiler pelado de fútbol 11 y fútbol 7", "otras", z, z)]
+         ("Alquiler pelado de fútbol 11 y fútbol 7", "otras", alq, alq)]
     if not solo:
-        L += [(f"{nom}, {pr} €", "otras", reparte(JUG_U * u * q * pr), reparte(JUG_U * u * q * (pr - c_ext - cd))) for nom, pr, q, cd, _, _ in SERVICIOS]
+        L += [(f"{nom}, {pr} €", "otras", reparte(JUG_U * u * q * pr * serv_k), reparte(JUG_U * u * q * (pr - c_ext - cd) * serv_k)) for nom, pr, q, cd, _, _ in SERVICIOS]
         L += [("Paquetes a distancia de nutrición, psicología y análisis: precio sin fijar", "otras", [k * paq for k in abm], [k * (paq - c_ext * sum(PAQ_SES.values())) for k in abm]),
               ("Cantera en grupos", "otras", reparte(can["ingreso"], INVIERNO), reparte(can["margen"], INVIERNO)),
               ("Torneos de invierno", "otras", reparte(tor["ingreso"], (10, 11)), reparte(tor["margen"], (10, 11))),
@@ -121,12 +121,29 @@ def ano(a, solo=False, clubes_extra=0, ses_u=SES_U, f11=F11, extra_jug=0, c_ext=
     for i in range(12):
         vol["ent"][i] = ses[i] + cl[i] * tm(i)["ent"]
         for r in ("fis", "nut", "psi", "vid"):
-            ind = 0 if solo else sum(reparte(JUG_U * u * q)[i] for _, _, q, _, _, rr in SERVICIOS if rr == r)
+            ind = 0 if solo else sum(reparte(JUG_U * u * q * serv_k)[i] for _, _, q, _, _, rr in SERVICIOS if rr == r)
             vol[r][i] = ind + cl[i] * tm(i)[r] + (0 if solo else abm[i] * PAQ_SES.get(r, 0))
     blo = lambda b, k: sum(sum(l[k]) for l in lin if l["bloque"] == b); B3 = ("base", "clubes", "equipo", "otras")
     return dict(vol=vol, lineas=lin, u=u, ses=ses, sn=sn, clubes=cl, s7=s7, s11=s11, h7=h7, h11=h11, abonados=0 if solo else ABONADOS[a],
                 fact=[sum(l["fact"][i] for l in lin) for i in range(12)], margen=[sum(l["margen"][i] for l in lin) for i in range(12)],
                 F={b: blo(b, "fact") for b in B3}, Mg={b: blo(b, "margen") for b in B3})
+
+# ---- tres escenarios del negocio ----
+CLUBES_P = {1: {0: 1}, 2: {0: 1, 1: 1}, 3: {0: 1, 1: 1, 2: 1, 6: 1}, 4: {0: 2, 1: 1, 2: 1, 6: 1}, 5: {0: 2, 1: 2, 2: 1, 9: 1, 6: 1}}
+CLUBES_A = {1: {0: 1, 1: 1, 2: 1}, 2: {0: 2, 1: 2, 2: 1, 9: 1}, 3: {0: 3, 1: 3, 2: 2, 9: 1, 6: 1}, 4: {0: 4, 1: 3, 2: 3, 9: 1, 10: 1, 6: 1}, 5: {0: 4, 1: 5, 2: 4, 8: 1, 9: 1, 10: 1, 6: 2}}
+ESCENARIOS = {"Prudente": dict(clubes=CLUBES_P, ses_u=88, serv_k=0.5), "Base": dict(),
+              "Alto": dict(clubes=CLUBES_A, ses_u=152, alquiler=58000)}
+def escenarios(fijo_b):
+    out = {}
+    for k, par in ESCENARIOS.items():
+        filas = []; ac = 0
+        for a in ANOS:
+            pp = dict(par); pp["alquiler"] = pp.get("alquiler", 0) if a >= 2 else 0
+            y = ano(a, **pp); F = sum(y["fact"]); Mg = sum(y["margen"]); var = Mg * VARIABLE; r = Mg - var - fijo_b[a - 1]; ac += r
+            filas.append(dict(stages=sum(y["clubes"]), inv=sum(y["clubes"][:3]), F=F, cd=F - Mg, Mg=Mg, var=var, fijo=fijo_b[a - 1], r=r, ac=ac, h11=sum(y["h11"]), h7=sum(y["h7"]), ses=sum(y["ses"]),
+                              Fb=y["F"]["base"], Fc=y["F"]["clubes"], Fe=y["F"]["equipo"], Fo=y["F"]["otras"]))
+        out[k] = filas
+    return out
 
 def plantilla(y):
     """Externo a 80 € por servicio frente a una persona en plantilla, con el volumen mes a mes del año."""
@@ -174,7 +191,7 @@ def calcular():
     sobra = NB[4]["m3"] - nec; abmes = sum(ABONADOS[4] + (ABONADOS[5] - ABONADOS[4]) * (i + 1) / 12 for i in range(12))
     eq = dict(sobra=sobra, paq_min=PAQ_MES - sobra / (abmes * (1 - C_EXT * sum(PAQ_SES.values()) / PAQ_MES)), est_min=sobra / (MG_A), paq_nec=paq_nec, ab_nec=gap / (PAQ_MES * (1 - C_EXT * sum(PAQ_SES.values()) / PAQ_MES) * 12), nec=nec, gap=gap, ses=nec / (SESION - S_COSTE), h11=nec / F11, est=nec / (MG_A), tope_ind=tope_ind, tope_margen=tope_ind * (SESION - S_COSTE),
               gap_h11=gap / F11, gap_ses=gap / (SESION - S_COSTE), gap_est=gap / (MG_A), h11_libre=CAP_ANO - sum(y5["h11"]), nec_a=fijo_a, ses_a=fijo_a / (SESION - S_COSTE))
-    return dict(A=A, ra=ra, B=B, NB=NB, fijo_a=fijo_a, fijo_b=fijo_b, caja=caja, sens={a: sens(a) for a in (1, 3, 5)}, eq=eq, v=v)
+    return dict(esc=escenarios(fijo_b), A=A, ra=ra, B=B, NB=NB, fijo_a=fijo_a, fijo_b=fijo_b, caja=caja, sens={a: sens(a) for a in (1, 3, 5)}, eq=eq, v=v)
 
 def tablas(c):
     e = lambda x: f"{x:,.0f}".replace(",", ".").replace("-", "−") + " €"; e2 = lambda x: f"{x:,.2f}".replace(",", "#").replace(".", ",").replace("#", ".") + " €"
@@ -290,6 +307,25 @@ def tablas(c):
         ["Cuota del mercado de invierno que supone el plan", f"{100 * inv[0] / MFC['equipos_inv']:.1f} % en el año 1 y {100 * inv[4] / MFC['equipos_inv']:.0f} % en el año 5".replace(".", ","), "De los 130 equipos que ya vienen; no cuenta los que vayan a otros centros"],
         ["Ventas de Football Impact, S. L., que opera Marbella Football Center", "Entre 6 y 30 millones de euros, según bases de datos de empresas; 24 empleados en 2024", "La cifra exacta está en las cuentas del Registro Mercantil de Málaga: no consta aquí"],
         ["Comprobación: ventas por stage", "30.000 a 200.000 €, con 150 a 200 stages al año supuestos", f"El stage de invierno del plan factura {e(ta)} con hotel: dentro del rango"]])
+    E = c["esc"]; inv8 = c["v"]["inv"]["viable"]["base"]["total"] * 0.08
+    def pyg(k):
+        f = E[k]; row = lambda t, key, sg=1, neg=False: [t] + [e(sg * x[key]) for x in f]
+        return [["Stages de club al año", *[n(x["stages"]) for x in f]], ["Sesiones individuales al año", *[n(x["ses"]) for x in f]],
+                row("Base real de Samuel", "Fb"), row("Stages de clubes, con hotel", "Fc"), row("Tres personas más", "Fe"), row("Servicios, paquetes, cantera, torneos y alquiler", "Fo"),
+                ["**Facturación**", *["**" + e(x["F"]) + "**" for x in f]], row("Costes directos: hotel, profesionales a 80 € y entrenadores", "cd", -1),
+                ["**Margen**", *["**" + e(x["Mg"]) + "**" for x in f]], row("Variable del equipo comercial, 15 % del margen", "var", -1), row("Gastos fijos del centro y del equipo", "fijo", -1),
+                ["**Resultado antes de impuestos y del inversor**", *["**" + e(x["r"]) + "**" for x in f]], row("Resultado acumulado", "ac"),
+                ["Horas de fútbol 11 usadas, de 700", *[n(x["h11"]) for x in f]]]
+    for k, t in (("Prudente", "es_prudente"), ("Base", "es_base"), ("Alto", "es_alto")): T[t] = ([f"Escenario {k.lower()}, sin IVA", "Año 1", "Año 2", "Año 3", "Año 4", "Año 5"], pyg(k))
+    T["es_resumen"] = (["", "Prudente", "Base", "Alto"], [
+        ["Stages de club, año 1 a año 5", *[" / ".join(n(x["stages"]) for x in E[k]) for k in E]], ["Sesiones por persona nueva al año", "88", "103", "152"],
+        ["Servicios y paquetes a distancia", "La mitad del plan", "Plan", "Plan"], ["Alquiler de campo a terceros", "0 €", "0 €", "58.000 € al año desde el año 2"],
+        ["Facturación del año 1", *[e(E[k][0]["F"]) for k in E]], ["Facturación del año 3", *[e(E[k][2]["F"]) for k in E]], ["**Facturación del año 5**", *["**" + e(E[k][4]["F"]) + "**" for k in E]],
+        ["Margen del año 5", *[e(E[k][4]["Mg"]) for k in E]], ["Resultado del año 1", *[e(E[k][0]["r"]) for k in E]], ["Resultado del año 3", *[e(E[k][2]["r"]) for k in E]],
+        ["**Resultado del año 5**", *["**" + e(E[k][4]["r"]) + "**" for k in E]],
+        ["Primer año con resultado positivo", *[next((f"Año {i + 1}" for i, x in enumerate(E[k]) if x["r"] > 0), "Ninguno de los cinco") for k in E]],
+        ["**Pérdidas a financiar hasta el equilibrio**", *["**" + e(-min(x["ac"] for x in E[k])) + "**" for k in E]],
+        ["8 % al inversor sobre la versión viable, al año", *[e(inv8)] * 3], ["Lo que cubre el resultado del año 5 de ese 8 %", *[pc(max(0, E[k][4]["r"]) / inv8) for k in E]]])
     T["cl_capacidad"] = (["Clubes a la vez en el centro", "Recomendado, con campo en exclusiva", "Máximo, por turnos de mañana y tarde", "Estancias al año en las 20 semanas de ventana"],
                          [["Fase 1: un fútbol 11 y el fútbol 7", "1 club", "2 clubes", "20 a 40"], ["Fase 2: dos fútbol 11 y el fútbol 7", "2 clubes", "4 clubes", "40 a 80"]])
     T["fa_supuestos"] = (["Línea", "Qué es", "De dónde sale"], [
