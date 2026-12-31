@@ -498,7 +498,7 @@
     else animacion = { p0: camara.position.clone(), t0: objetivo.clone(), p1, t1, k: 0 };
     espera = 0; pintarUI(); pintar();
   }
-  let faseActual = 1, viable = false;
+  let faseActual = 2, viable = false;
   function ponerVersion(v) {
     viable = v === 'viable'; gCompleta.visible = !viable; gViable.visible = viable; ponerFase(faseActual);
     document.querySelectorAll('[data-version]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.version === v)));
@@ -557,6 +557,6 @@
   new IntersectionObserver(es => { visible = es[0].isIntersecting; arrancar(); }, { threshold: 0.05 }).observe(lienzo);
   window.addEventListener('resize', medir);
   if (quieto) auto = false;
-  ponerVersion('completa'); ponerFase(1); medir(); irA(0, true); pintarUI(); arrancar();
+  ponerVersion('completa'); ponerFase(2); medir(); irA(0, true); pintarUI(); arrancar();
   window.__escena = { irA, ponerFase, ponerVersion, pintar, pausa: () => { auto = false; } };
 })();

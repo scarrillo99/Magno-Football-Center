@@ -8,9 +8,6 @@
   const fuente = k => C.fuentes[k] ? C.fuentes[k][0] : '';
   const b1 = C.f1.base, b2 = C.f2.base, s = C.s1;
 
-  $('k-total').textContent = mill(C.total_compra);
-  $('k-suelo').textContent = Math.round(s.total / C.total_compra * 100) + ' %';
-  $('k-anual').textContent = eur(Math.round(C.coste_anual / 1000) * 1000);
 
   $('t-suelo').tBodies[0].innerHTML = [
     fila(['Superficie de las dos parcelas', { v: new Intl.NumberFormat('es-ES').format(s.m2) + ' m²' }]),
@@ -84,6 +81,7 @@
     $('t-recinto').tBodies[0].innerHTML = rr.join('');
     Object.keys(window.FACT_T || {}).forEach(k => { const t = $('v-' + k); if (t) t.innerHTML = window.FACT_T[k]; });
     Object.keys(window.F7_T || {}).forEach(k => { const t = $('v-' + k); if (t) t.innerHTML = window.F7_T[k]; });
+    Object.keys(window.REAL_T || {}).forEach(k => { const t = $('v-' + k); if (t) t.innerHTML = window.REAL_T[k]; });
     Object.keys(window.LINEA_T || {}).forEach(k => { const t = $('v-' + k); if (t) t.innerHTML = window.LINEA_T[k]; });
     Object.keys(window.VIABLE_T || {}).forEach(k => { const t = $('v-' + k); if (t) t.innerHTML = window.VIABLE_T[k]; });
     const sv = C.servicio; $('t-servicio').tBodies[0].innerHTML = sv.precios.map(p => fila([eur(p[0]) + ' al mes', { v: eur(p[1]) }, { v: p[2] }])).join(''); $('sv-coste').textContent = eur(sv.coste);
