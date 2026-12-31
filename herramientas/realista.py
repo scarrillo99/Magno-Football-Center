@@ -139,7 +139,7 @@ def tablas(c):
         ["Facturación de los años 6 a 10", "2,2 a 2,4 M€", e(Y[-1]["F"]), "Techo de 14 stages de invierno y 100 horas de alquiler suelto, para no reventar los campos"]])
     T["re_confirmar"] = (["Falta confirmar", "Qué se usa mientras tanto", "Cuánto mueve"], [
         ["Tarifa real de hotel por persona y noche para un club de 40", "150 € de coste, vendido a 180 €", f"Es el {100 * 280 * HOTEL / fact(TIPOS['inv']):.0f} % de la factura de un stage de invierno; cada 10 € de coste que no se repercutan son {e(10 * 280 * INV_ST[-1])} al año"],
-        ["Coste del psicólogo por sesión", "80 €, como los demás", "Poco"], ["Jugador extra a 50 o 60 €", "No sumado", "Unos 13.000 a 16.000 € al año"],
+        ["Coste del psicólogo por sesión", "80 €, como los demás", "Poco"], ["Jugador extra a 50 o 60 €", "No sumado", "Sin calcular: depende de cuántas sesiones lleven más de 4 jugadores"],
         ["Alquiler de fútbol 7 a 350 o 420 €", "350 €", "Poco en los clubes; mueve los alquileres de mayo y junio"],
         ["Titular y tensión de la línea eléctrica", "Fuera del presupuesto", "De 8.000 € a 2 M€ según escenario: sección de riesgos"],
         ["Agua de ACOSOL: caudal, punto de entrega y coste de la acometida", "180.000 € de contingencia", "Sin agua no hay césped natural"],
