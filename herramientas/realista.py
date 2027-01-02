@@ -34,7 +34,7 @@ MAGNO = 0.20
 P11, P7, EXTRA, GIM = 1300 * 1.2, 380 * 1.2, 50 * 1.2, 60 * 1.2     # base de La Quinta Football Center (foto de Samuel, 31/12/2026) más 20 % Magno. El F11 sustituye a los 1.200 € de base anteriores (1.440 €)
 SES, C_EXT = 588, 80
 PAQ = 180                                          # paquete de club con hotel y campo, por persona y noche: Samuel, 160 a 180 €; 300 € según hotel. Se toma como precio sin IVA
-HOTEL_C = 120                                      # SUPUESTO: Samuel no tiene tarifa de hotel cerrada
+HOTEL_C = 95                                       # SUPUESTO, caso medio elegido por Samuel el 2/1/2027: mitad del rango estimado (75 a 110 €) para un 4 estrellas en Marbella o Nueva Andalucía
 ENT = 110 * (1 + MAGNO)
 PARTIDOS, H_PARTIDO = 150 / 130, 2                 # partidos en casa por equipo: cifras públicas de Marbella Football Center; horas: supuesto
 # stage: días, noches, personas, jugadores, sesiones de campo de 90 min, horas F7, días de gimnasio, entrenador, fisio, vídeo, nutrición, psicología, partidos, otros
@@ -120,7 +120,7 @@ def tablas(c):
     T["re_stage"] = (["Sin IVA", "Precio", *[x for k in K for x in (TIPOS[k]["nombre"] + ": facturación", "Margen")]], [
         ["Días, noches y personas", "", *[x for k in K for x in (f"{TIPOS[k]['dias']} días, {TIPOS[k]['noches']} noches, {TIPOS[k]['pers']} personas", "")]], *[fila(i) for i in range(10)],
         ["**Paquete completo**", "", *[x for k in K for x in ("**" + e(fact(TIPOS[k])) + "**", "**" + e(fact(TIPOS[k]) - coste(TIPOS[k])) + "**")]],
-        ["Coste de hotel supuesto, a 120 € por persona y noche", "", *[x for k in K for x in (e(TIPOS[k]["pers"] * TIPOS[k]["noches"] * HOTEL_C), "")]],
+        ["Coste de hotel supuesto, a 95 € por persona y noche", "", *[x for k in K for x in (e(TIPOS[k]["pers"] * TIPOS[k]["noches"] * HOTEL_C), "")]],
         ["Margen sobre lo facturado", "", *[x for k in K for x in ("", f"{100 * (1 - coste(TIPOS[k]) / fact(TIPOS[k])):.0f} %")]],
         ["Horas de fútbol 11", "", *[x for k in K for x in (f"{h11(TIPOS[k]):.1f}".replace(".", ",") + " h", "")]]])
     cab = ["Sin IVA"] + [f"Año {a}" for a in ANOS]; row = lambda t, k, s=1: [t] + [e(s * y[k]) for y in Y]
@@ -139,12 +139,12 @@ def tablas(c):
     T["re_dif"] = (["Dónde mi cálculo entero difiere del de Samuel", "Samuel", "Cálculo entero", "Por qué"], [
         ["Inversión con una parcela", "6,15 M€; de 5,8 a 6,5 M€", f"{m2(INV1[1])}; de {m2(INV1[0])} a {m2(INV1[2])}", "La suma de las partidas en su punto medio da 6.095.000 € sin honorarios; con el 9,5 % de honorarios sube 310.175 €. El extremo alto sale de sumar todos los altos a la vez"],
         ["Inversión con dos parcelas", "7,9 a 8,6 M€", f"{m2(INV2[1])}; de {m2(INV2[0])} a {m2(INV2[2])}", "Lo mismo, más 2.130.000 €"],
-        ["Facturación para no perder", "1.100.000 €", e(c["umb"][0]["F"]), f"El margen sobre lo facturado es el {100 * c['r']:.0f} %, con el hotel supuesto a 120 €"],
+        ["Facturación para no perder", "1.100.000 €", e(c["umb"][0]["F"]), f"El margen sobre lo facturado es el {100 * c['r']:.0f} %, con el hotel supuesto a 95 €"],
         ["Facturación del año 1", "900.000 €", e(Y[0]["F"]), f"Con 5 clubes de invierno a 180 € por persona y noche. Cada club de invierno factura {e(fact(TIPOS['inv']))}"],
-        *[[f"Facturación del año {a}", e(ramp[a - 1]), e(Y[a - 1]["F"]), "Mismos stages que antes; baja porque el paquete a 180 € factura menos que hotel y campo por separado"] for a in (2, 3, 4, 5)],
+        *[[f"Facturación del año {a}", e(ramp[a - 1]), e(Y[a - 1]["F"]), "Mismos stages; el paquete a 180 € factura menos que hotel y campo por separado"] for a in (2, 3, 4, 5)],
         ["Facturación de los años 6 a 10", "2,2 a 2,4 M€", e(Y[-1]["F"]), "Techo de 14 stages de invierno y 100 horas de alquiler suelto, para no reventar los campos"]])
     T["re_confirmar"] = (["Falta confirmar", "Qué se usa mientras tanto", "Cuánto mueve"], [
-        ["Tarifa real de hotel por persona y noche: Samuel no la tiene cerrada", "120 € de coste, supuesto, dentro de un paquete de 180 €", f"Es lo que más mueve: cada 10 € son {e(10 * PN)} al año en el año maduro"],
+        ["Tarifa real de hotel por persona y noche: Samuel no la tiene cerrada", "95 € de coste, supuesto, dentro de un paquete de 180 €", f"Es lo que más mueve: cada 10 € son {e(10 * PN)} al año en el año maduro"],
         ["Precio del paquete: 160, 180 o 300 € según hotel, y si lleva o no el 20 % de Magno encima", "180 €, sin IVA y sin recargo", f"Cada 10 € son {e(10 * PN)} al año"],
         ["Comidas: dentro o fuera del paquete", "Fuera: ni ingreso ni coste", "Si van dentro sin subir precio, salen del margen"],
         ["Coste del psicólogo por sesión", "Sin confirmar: 80 € como marcador", "Poco"],
@@ -165,7 +165,7 @@ def tablas(c):
         ["Sesión individual de 90 minutos, hasta 4 jugadores", "", "588 €", "711,48 €", "Sin cambio"],
         ["Condiciones de La Quinta, solo como referencia", "", "", "", "Horario de 9:00 a 19:00; pago 48 horas antes, sin reembolso por cancelación"]])
     # escenarios de paquete, del más bajo (180 €, Samuel) hacia arriba; costes de hotel: ESTIMACIÓN sin tarifa, doble con pensión completa
-    casos = [("**Caso de la cuenta: paquete a 180 € y hotel a 120 €, prudente**", 180, 120),
+    casos = [("**Caso de la cuenta: paquete a 180 € y hotel a 95 €, medio**", 180, 95), ("Caso prudente anterior: paquete a 180 € y hotel a 120 €", 180, 120),
              ("1. Paquete a 180 €. Hotel de 3 o 4 estrellas en Estepona o Mijas, a 65 €", 180, 65), ("1. Mismo paquete, hotel a 90 €", 180, 90),
              ("2. Paquete a 200 €. Hotel de 4 estrellas en Marbella o Nueva Andalucía, a 75 €", 200, 75), ("2. Mismo paquete, hotel a 110 €", 200, 110),
              ("3. Paquete a 250 €. Hotel de 4 estrellas superior, zona de La Quinta, a 130 €", 250, 130), ("3. Mismo paquete, hotel a 165 €", 250, 165),
