@@ -164,8 +164,12 @@ def tablas(c):
         ["Paquete de club con hotel y campo, por persona y noche", "", "160 a 180 €; 300 € según hotel", "", "Samuel. Sin amistosos, autobús ni nada más; comidas sin confirmar"],
         ["Sesión individual de 90 minutos, hasta 4 jugadores", "", "588 €", "711,48 €", "Sin cambio"],
         ["Condiciones de La Quinta, solo como referencia", "", "", "", "Horario de 9:00 a 19:00; pago 48 horas antes, sin reembolso por cancelación"]])
-    casos = [("Paquete a 180 € y hotel a 100 €", 180, 100), ("**Paquete a 180 € y hotel a 120 €: caso de la cuenta**", 180, 120), ("Paquete a 180 € y hotel a 140 €", 180, 140), ("Paquete a 180 € y hotel a 150 €", 180, 150),
-             ("Paquete a 160 € y hotel a 120 €", 160, 120), ("Paquete a 160 € y hotel a 140 €", 160, 140), ("Paquete a 300 € y hotel a 220 €", 300, 220)]
+    # escenarios de paquete, del más bajo (180 €, Samuel) hacia arriba; costes de hotel: ESTIMACIÓN sin tarifa, doble con pensión completa
+    casos = [("**Caso de la cuenta: paquete a 180 € y hotel a 120 €, prudente**", 180, 120),
+             ("1. Paquete a 180 €. Hotel de 3 o 4 estrellas en Estepona o Mijas, a 65 €", 180, 65), ("1. Mismo paquete, hotel a 90 €", 180, 90),
+             ("2. Paquete a 200 €. Hotel de 4 estrellas en Marbella o Nueva Andalucía, a 75 €", 200, 75), ("2. Mismo paquete, hotel a 110 €", 200, 110),
+             ("3. Paquete a 250 €. Hotel de 4 estrellas superior, zona de La Quinta, a 130 €", 250, 130), ("3. Mismo paquete, hotel a 165 €", 250, 165),
+             ("4. Paquete a 300 €. Hotel de 5 estrellas, a 165 €", 300, 165), ("4. Mismo paquete, hotel a 200 €", 300, 200)]
     def fh(t, paq, hc):
         k = calcular(paq, hc); Yk = k["Y"]; o = next((a for a, y in zip(ANOS, Yk) if y["b"] >= k["inv"] * 0.08), None)
         return [t, e((paq - hc) * 42 * 7), e(Yk[0]["b"]), e(Yk[-1]["F"]), e(Yk[-1]["b"]), f"Año {o}" if o else "No en diez años", f"{100 * Yk[-1]['ac'] / k['inv']:.0f} %"]
